@@ -123,7 +123,7 @@
         <li>Access control in the contract <span class="pts">(5)</span></li>
         <li>Originality compared with other teams <span class="pts">(10)</span></li>
       </ul>
-      <p>That is 50 points. The judges award the other 50 on your project: what it does on Fuji, your written answer and your code. There are no live demos.</p>
+      <p>That is 50 points. The other 50 is graded from your project: what it does on Fuji, your written answer and your code. It is graded the same way for every team, and the judges review the leading teams. There are no live demos.</p>
       <p><b>Deployed project and demo video:</b> give the link to your deployed project and the link to your demo video in their own boxes under “Type your answers once”. Both go into the form’s <b>Demo link</b> box, with a space between them. If you only have one, give that one. Each link must start with https:// and anyone with the link must be able to open it.</p>
 
       <h2>Check your automatic score</h2>
@@ -203,7 +203,7 @@
     out.appendChild(ul);
     (res.flags || []).forEach(function (f) { out.appendChild(el('p', 'note', 'To look at: ' + f + '.')); });
     if (res.checks) out.appendChild(el('p', 'note', 'What the checker found: ' + res.checks + '.'));
-    out.appendChild(el('p', 'note', 'Improve something, send the form again with the same team name, and check again. Originality can change as other teams submit. The judges award the other 50 from your project: what it does on Fuji, your written answer, your code, and your demo video if you gave one.'));
+    out.appendChild(el('p', 'note', 'Improve something, send the form again with the same team name, and check again. Originality can change as other teams submit. The other 50 is graded from your project: what it does on Fuji, your written answer and your code. The judges review the leading teams.'));
   }
 
   form.addEventListener('submit', function (ev) {
