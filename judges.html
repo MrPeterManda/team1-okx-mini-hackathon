@@ -380,7 +380,9 @@
                 ['Their transactions on Fuji succeeded', 1, !/Fuji check failed/.test(flags) && Number(parts[1]) >= 5]];
       }
       if (key === 'potential') {
-        return [['It is clearly more than the starter project', 1, false],
+        // Ticked by the automatic comparison with the starter project: at least 30% of the contract code is the team's own.
+        var share = /(\d+)% of the contract code is the team's own/.exec(String(t.checks || ''));
+        return [['It is clearly more than the starter project', 1, !!share && Number(share[1]) >= 30],
                 ['They have an idea of their own', 2, false],
                 ['Their README or answer names a believable next step', 2, false]];
       }
@@ -467,6 +469,8 @@
         var ul2 = el('ul');
         if (repoFailed) ul2.appendChild(el('li', 'unknown', 'Not checked: the repository could not be read, so the code was not compared with other teams.'));
         else ul2.appendChild(el('li', '', 'Originality compared with the other teams: ' + (Number(parts[6]) || 0) + ' out of 10.'));
+        var own = /(\d+)% of the contract code is the team's own/.exec(String(t.checks || ''));
+        if (own) ul2.appendChild(el('li', Number(own[1]) >= 30 ? 'yes' : 'no', (Number(own[1]) >= 30 ? 'Yes: ' : 'No: ') + 'more than the starter project. ' + own[1] + '% of the contract code is the team’s own, not in the starter project. The first tick below is set from this (30% or more).'));
         if (/Similar to/.test(flags)) ul2.appendChild(el('li', 'no', 'The code is very similar to another team’s. Ask both teams about it.'));
         if (/Only the starter contract/.test(flags)) ul2.appendChild(el('li', 'no', 'Only the starter contract was found; no code of the team’s own.'));
         if (/No Solidity source found/.test(flags)) ul2.appendChild(el('li', 'no', 'No Solidity code was found on the main branch of the repository, so there was nothing to compare. The code may be on another branch; ask the team.'));
