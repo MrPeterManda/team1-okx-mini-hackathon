@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Team1 x OKX Mini Hackathon: Step by Step Guide</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#555; --line:#ddd; --accent:#c4182d; --bg:#fff; --code:#f4f4f4; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#eee; --muted:#aaa; --line:#333; --accent:#ff6b7a; --bg:#151515; --code:#222; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:780px; margin:0 auto; padding:24px 18px 80px; }
+  h1 { font-size:1.9rem; line-height:1.25; }
+  h2 { margin-top:2.4rem; padding-top:.6rem; border-top:2px solid var(--line); font-size:1.4rem; }
+  a { color:var(--accent); word-break:break-word; }
+  hr { border:0; border-top:1px solid var(--line); margin:2rem 0; }
+  code { background:var(--code); padding:.1em .35em; border-radius:4px; font-size:.92em; word-break:break-word; }
+  pre { position:relative; background:var(--code); padding:14px 14px 14px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; word-break:normal; white-space:pre; }
+  button.copy { position:absolute; top:6px; right:6px; font:13px system-ui; padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); cursor:pointer; }
+  table { border-collapse:collapse; width:100%; display:block; overflow-x:auto; margin:1rem 0; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--code); }
+  li { margin:.3rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="team1-x-okx-mini-hackathon-step-by-step-guide">Team1 x OKX Mini Hackathon: Step by Step Guide</h1>
+<p>This guide takes you from nothing installed to a working smart contract on the Avalanche Fuji test network, with the proof you need to submit. You do not need to know blockchain already. Follow the steps in order, and put your hand up if you get stuck; the mentors are there to help.</p>
+<p><strong>By the end you will have:</strong></p>
+<ol>
+<li>A smart contract running on the Avalanche Fuji test network.</li>
+<li>At least two successful transactions sent to it.</li>
+<li>A public GitHub repository with your code, a README and tests.</li>
+<li>A submission sent through the form on the student page.</li>
+</ol>
+<p><strong>Student page (the submission form is on it):</strong> https://mrpetermanda.github.io/team1-okx-mini-hackathon/</p>
+<p><strong>Deadline:</strong> submit by 15:45. The form closes at 15:50.</p>
+<p>All of this uses <strong>test money only</strong>. Test AVAX has no value. Never use real funds and never put real customer information in your project.</p>
+<hr />
+<h2 id="words-you-will-see">Words you will see</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Word</th>
+<th style="text-align: left;">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Blockchain</td>
+<td style="text-align: left;">A shared record kept by many computers. Once something is written, nobody can quietly change it.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Wallet</td>
+<td style="text-align: left;">An app (MetaMask) that holds your account. It signs the things you send to the blockchain.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Private key</td>
+<td style="text-align: left;">The secret password of one account. Whoever has it controls the account. Never share it and never put it on GitHub.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Testnet</td>
+<td style="text-align: left;">A practice copy of a blockchain. Fuji is the practice network for Avalanche.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Test AVAX</td>
+<td style="text-align: left;">Free practice money for Fuji. It pays the small fee for each action.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Faucet</td>
+<td style="text-align: left;">A website that gives out test AVAX for free.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Smart contract</td>
+<td style="text-align: left;">A small program stored on the blockchain. It runs the same way for everyone.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Deploy</td>
+<td style="text-align: left;">Put your contract onto the blockchain.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Transaction</td>
+<td style="text-align: left;">One action sent to the blockchain, such as deploying or calling a function.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Transaction hash</td>
+<td style="text-align: left;">The long code (starts with 0x) that identifies one transaction. It is your receipt.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Explorer</td>
+<td style="text-align: left;">A website where anyone can look up an address or a transaction.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Repository (repo)</td>
+<td style="text-align: left;">A project folder stored on GitHub.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="the-network-details-keep-these-open">The network details (keep these open)</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Network name</td>
+<td style="text-align: left;">Avalanche Fuji C-Chain</td>
+</tr>
+<tr>
+<td style="text-align: left;">RPC URL</td>
+<td style="text-align: left;">https://api.avax-test.network/ext/bc/C/rpc</td>
+</tr>
+<tr>
+<td style="text-align: left;">Chain ID</td>
+<td style="text-align: left;">43113</td>
+</tr>
+<tr>
+<td style="text-align: left;">Currency symbol</td>
+<td style="text-align: left;">AVAX</td>
+</tr>
+<tr>
+<td style="text-align: left;">Explorer</td>
+<td style="text-align: left;">https://testnet.snowtrace.io</td>
+</tr>
+<tr>
+<td style="text-align: left;">Faucet</td>
+<td style="text-align: left;">https://build.avax.network/console/primary-network/faucet</td>
+</tr>
+</tbody>
+</table>
+<p>If the explorer page does not open, ask a mentor for the one shown on the screen. Avalanche lists more than one explorer for Fuji.</p>
+<hr />
+<h2 id="part-1-install-three-tools-10-minutes">Part 1: Install three tools (10 minutes)</h2>
+<p>Skip any you already have.</p>
+<ol>
+<li><strong>Node.js</strong> (the "LTS" version): https://nodejs.org</li>
+<li><strong>Git</strong>: https://git-scm.com/downloads</li>
+<li><strong>VS Code</strong> (the editor): https://code.visualstudio.com</li>
+</ol>
+<p>Close and reopen VS Code after installing. Then open a terminal inside VS Code (menu: Terminal, then New Terminal) and check:</p>
+<pre><code>node -v
+git --version
+</code></pre>
+<p>Each one should print a version number. If it says "not recognised" or "command not found", restart your computer and try again, or ask a mentor.</p>
+<hr />
+<h2 id="part-2-set-up-your-wallet-10-minutes">Part 2: Set up your wallet (10 minutes)</h2>
+<ol>
+<li>Install <strong>MetaMask</strong> from https://metamask.io (use the official site only).</li>
+<li>Create a wallet. MetaMask gives you a <strong>Secret Recovery Phrase</strong>. Write it on paper. Never type it into any website and never share it.</li>
+<li><strong>If you already use MetaMask for real money:</strong> create a brand new account inside it just for today (use the account menu and choose to add an account), or use a different browser profile. Use only the new account for everything in this guide.</li>
+<li>Add the Fuji network. In MetaMask open the network menu and choose to add a network manually (the wording changes between versions). Enter the values from the network table above:</li>
+<li>Network name: Avalanche Fuji C-Chain</li>
+<li>RPC URL: https://api.avax-test.network/ext/bc/C/rpc</li>
+<li>Chain ID: 43113</li>
+<li>Currency symbol: AVAX</li>
+<li>Block explorer: https://testnet.snowtrace.io</li>
+<li>Switch MetaMask to Avalanche Fuji C-Chain. The network name at the top must say Fuji and not Avalanche Mainnet. Mainnet uses real money. Fuji uses Chain ID 43113; Mainnet is 43114.</li>
+</ol>
+<hr />
+<h2 id="part-3-get-free-test-avax-5-minutes">Part 3: Get free test AVAX (5 minutes)</h2>
+<ol>
+<li>Create an <strong>Avalanche Builder Hub</strong> login at https://build.avax.network. The event page asks every team to do this before 10:30.</li>
+<li>Open the faucet: https://build.avax.network/console/primary-network/faucet</li>
+<li>Paste your MetaMask address (click the account name in MetaMask to copy it) and request test AVAX.</li>
+<li>Wait a few seconds. Your MetaMask balance on Fuji should now show more than zero AVAX.</li>
+</ol>
+<p><strong>If the faucet will not work for you,</strong> ask a mentor. There are backup faucets, such as the Core faucet (https://core.app/tools/testnet-faucet/?subnet=c&amp;token=c). Faucets can have rules, such as needing a Builder Hub account. One funded wallet per team is enough to deploy. Teammates only need their own test AVAX if they will send transactions from their own wallets.</p>
+<hr />
+<h2 id="part-4-get-the-starter-project-10-minutes">Part 4: Get the starter project (10 minutes)</h2>
+<p>The starter project is a small ready-made project with a contract, tests and scripts that deploy for you. You write your own contract into it.</p>
+<ol>
+<li>Download <a href="hackathon-starter.zip"><strong>hackathon-starter.zip</strong></a> from the same site as the student page. A mentor can also give it to you.</li>
+<li>Unzip it. Put the folder somewhere easy, such as your Documents folder.</li>
+<li>In VS Code choose File, then Open Folder, and pick the unzipped folder <code>hackathon-starter</code>.</li>
+<li>Open a terminal in VS Code (Terminal, New Terminal) and run:</li>
+</ol>
+<pre><code>npm install
+</code></pre>
+<p>This downloads the tools the project needs (about 150 MB). On shared Wi-Fi it can take several minutes, so <strong>start it straight away and carry on reading</strong>. If it fails, run it again.</p>
+<hr />
+<h2 id="part-5-connect-your-wallet-to-the-project-5-minutes">Part 5: Connect your wallet to the project (5 minutes)</h2>
+<p>The scripts need your wallet key so they can sign. You do this with a file called <code>.env</code>. That file stays on your laptop and never goes to GitHub.</p>
+<ol>
+<li>In the terminal, make a copy of the example file.</li>
+</ol>
+<p>Windows:
+   <code>copy .env.example .env</code>
+   Mac or Linux:
+   <code>cp .env.example .env</code>
+2. Get your private key from MetaMask: click the three dots next to your account, choose Account details, then Show private key, and enter your MetaMask password. (The menu names change between versions. If you cannot find it, ask a mentor.)
+3. Open the <code>.env</code> file in VS Code. Paste the key after <code>PRIVATE_KEY=</code> with nothing else on the line. Save the file.</p>
+<p><strong>Safety rules for the key:</strong></p>
+<ul>
+<li>Only use the new test account, never a wallet that holds real money.</li>
+<li>Never paste the key into chat, email or the submission form.</li>
+<li>The <code>.gitignore</code> file already stops <code>.env</code> from being uploaded. Do not remove that.</li>
+</ul>
+<hr />
+<h2 id="part-6-check-that-everything-is-connected-2-minutes">Part 6: Check that everything is connected (2 minutes)</h2>
+<p>Run:</p>
+<pre><code>npm run check
+</code></pre>
+<p>You should see something like this (your address will be different):</p>
+<pre><code>Network name:    fuji
+Chain ID:        43113 (Fuji is 43113)
+Your address:    0x...
+Your balance:    2.0 AVAX
+
+All good. You are ready to deploy.
+</code></pre>
+<p>What the messages mean:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Message</th>
+<th style="text-align: left;">What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>PRIVATE_KEY is empty</code></td>
+<td style="text-align: left;">Open <code>.env</code>, paste the key after <code>PRIVATE_KEY=</code>, save, run again.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PRIVATE_KEY does not look right</code></td>
+<td style="text-align: left;">The key should be 64 letters and numbers. Check for spaces or a missing part. You may have copied your address instead of your key.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Your balance is zero</code></td>
+<td style="text-align: left;">Go back to Part 3 and get test AVAX.</td>
+</tr>
+<tr>
+<td style="text-align: left;">A long error about connecting</td>
+<td style="text-align: left;">Your internet is down or the network is busy. Wait a minute and try again.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-7-run-the-tests-on-the-starter-contract-2-minutes">Part 7: Run the tests on the starter contract (2 minutes)</h2>
+<pre><code>npm test
+</code></pre>
+<p>You should see three passing tests. The first time you run this, the project downloads the Solidity compiler, so you need internet and it may take a minute.</p>
+<p>Open <code>contracts/Starter.sol</code> in VS Code and read it. It is short. It stores a message, only the owner can change it, and it records each change as an event. Those three ideas (stored data, events, and access control) appear in almost every contract you will build today.</p>
+<p><strong>Access control</strong> means only the right people can call the sensitive functions. The judges look for it.</p>
+<hr />
+<h2 id="part-8-build-your-own-contract">Part 8: Build your own contract</h2>
+<p>Choose your track on the student page and decide the smallest version you can show working. Build that first, then add features if you have time.</p>
+<ol>
+<li>Create a new file in the <code>contracts</code> folder, for example <code>contracts/LayBy.sol</code>. Use the name that fits your idea. You can delete <code>Starter.sol</code> once yours works.</li>
+<li>Keep the first two lines of the example (the licence line and the <code>pragma</code> line), then write your contract.</li>
+<li>Compile it:</li>
+</ol>
+<pre><code>npm run compile
+</code></pre>
+<ol>
+<li>Open <code>scripts/deploy.js</code>. Find the lines marked <code>CHANGE THIS</code>:</li>
+<li>Change <code>"Starter"</code> to the name of <strong>your</strong> contract.</li>
+<li>Change the brackets after <code>.deploy(</code> to your contract's constructor arguments. If your constructor takes none, leave them empty.</li>
+<li>Open <code>scripts/interact.js</code>. Replace the calls marked <code>CHANGE THIS</code> with functions from <strong>your</strong> contract. Keep at least two.</li>
+<li>Write tests. Copy <code>test/Starter.test.js</code>, rename it, and change it to test your contract. Run:</li>
+</ol>
+<pre><code>npm test
+</code></pre>
+<p>Judges award points for tests, for access control, and for a README.</p>
+<p><strong>Stuck on the contract itself?</strong> Ask a mentor for a hint rather than copying another team. Your code is compared with the other teams automatically.</p>
+<hr />
+<h2 id="part-9-deploy-to-fuji">Part 9: Deploy to Fuji</h2>
+<pre><code>npm run deploy
+</code></pre>
+<p>After a few seconds you should see:</p>
+<pre><code>Contract address:             0x...
+Deployment transaction hash:  0x...
+See it on the explorer:       https://testnet.snowtrace.io/address/0x...
+</code></pre>
+<ol>
+<li><strong>Copy the contract address</strong> and keep it. You need it for the README and the submission form.</li>
+<li>Open the explorer link, or paste the address into the explorer search, to see your contract on the blockchain.</li>
+<li>The address is also saved in a file called <code>deployed.fuji.json</code>.</li>
+</ol>
+<hr />
+<h2 id="part-10-send-real-transactions">Part 10: Send real transactions</h2>
+<pre><code>npm run interact
+</code></pre>
+<p>This sends the calls from <code>scripts/interact.js</code> to your deployed contract. For each one you should see <code>Success.</code> and a link. At the end it prints the <strong>transaction hashes</strong>. They are also saved in <code>transactions.fuji.json</code>.</p>
+<p>You need <strong>at least two successful transaction hashes</strong> for the form. Open one of the links to see it on the explorer. This is what you will show the judges in your demo.</p>
+<hr />
+<h2 id="part-11-put-your-project-on-github">Part 11: Put your project on GitHub</h2>
+<p>Do this early and <strong>save your work often</strong>. Every time something works, commit it.</p>
+<ol>
+<li>Create a free account at https://github.com if you do not have one.</li>
+<li>Create a new <strong>public</strong> repository (the button is a plus sign at the top right). Do not add a README or other files when it asks.</li>
+<li>In your VS Code terminal run these commands. Replace the address with your own repository address.</li>
+</ol>
+<pre><code>git init
+git add .
+git commit -m &quot;First commit&quot;
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git push -u origin main
+</code></pre>
+<ol>
+<li>GitHub no longer accepts your password on the command line. If it asks you to sign in, use the browser sign in it offers, or use <strong>GitHub Desktop</strong> (https://desktop.github.com), which is easier for beginners.</li>
+<li><strong>Check your repository page.</strong> The file <code>.env</code> must not be there. If it is, tell a mentor straight away. Stop using that wallet and make a new one.</li>
+<li>To save new work later:</li>
+</ol>
+<pre><code>git add .
+git commit -m &quot;Describe what you changed&quot;
+git push
+</code></pre>
+<p>Add your teammates in the repository on GitHub (Settings, then Collaborators) so everyone can push.</p>
+<hr />
+<h2 id="part-12-fill-in-your-readme">Part 12: Fill in your README</h2>
+<p>Open <code>README.md</code> and replace the text in square brackets. It has spaces for your team name, your track, the problem, <strong>why this needs a blockchain</strong>, your contract address and your transaction hashes. Then commit and push.</p>
+<p>For the "why a blockchain" part, think about this: who needs to trust a record, and why is a normal spreadsheet or database not good enough for them? A few honest sentences are better than big words.</p>
+<hr />
+<h2 id="part-13-submit">Part 13: Submit</h2>
+<ol>
+<li>Go to the student page: https://mrpetermanda.github.io/team1-okx-mini-hackathon/</li>
+<li>Have these ready:</li>
+<li>Your team name and track.</li>
+<li>The full names of your team members.</li>
+<li>Your public GitHub repository link.</li>
+<li>Your contract address on Fuji.</li>
+<li>At least two transaction hashes sent to that contract.</li>
+<li>A few sentences on why this needs a blockchain.</li>
+<li>Fill in the form and send it. <strong>One submission per team, by 15:45.</strong></li>
+<li>Fixed something? Submit again with <strong>exactly the same team name</strong>. Your latest submission counts.</li>
+</ol>
+<hr />
+<h2 id="alternative-use-remix-no-installs">Alternative: use Remix (no installs)</h2>
+<p>Remix works in your browser. Use it if the scripts above give you trouble. The steps are a little different, and you still need MetaMask with Fuji and test AVAX (Parts 2 and 3).</p>
+<ol>
+<li>Open https://remix.ethereum.org</li>
+<li>In the File Explorer on the left, create a new file, for example <code>Starter.sol</code>. Paste in your contract code.</li>
+<li>Open the Solidity Compiler tab. Choose compiler version <strong>0.8.24</strong> (it must match the <code>pragma</code> line). Open Advanced Configurations and set the EVM version to <strong>paris</strong> if the option is there. Click Compile.</li>
+<li>Open the Deploy and Run tab.</li>
+<li>Set Environment to <strong>Injected Provider - MetaMask</strong>. MetaMask asks you to connect. Accept.</li>
+<li>Check Remix shows chain <strong>43113</strong>. If not, switch MetaMask to Fuji.</li>
+<li>Pick your contract. If it has constructor arguments, type them next to the Deploy button (put text in quotes).</li>
+<li>Click Deploy and confirm in MetaMask.</li>
+<li>Under Deployed Contracts you will see your contract address. Copy it.</li>
+<li>Click a function, fill in its fields, click the button and confirm in MetaMask. Do this at least twice for two different transactions.</li>
+<li><strong>Get the transaction hashes:</strong> open MetaMask, go to the Activity tab, click each transaction, and copy the transaction ID (hash) or open it on the explorer. Check each one says Confirmed.</li>
+<li><strong>Put your code on GitHub:</strong> make a public repository on https://github.com. Click Add file, then Create new file. Name it <code>contracts/Starter.sol</code>, paste your code and commit. Add your <code>README.md</code> the same way.</li>
+<li>Copy the <code>test</code> folder idea from the starter project too. Judges give points for tests, so add a test file when you can, even if you only run it later.</li>
+<li>Submit through the form (Part 13).</li>
+</ol>
+<hr />
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">What you see</th>
+<th style="text-align: left;">What to try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>node</code> or <code>npm</code> "not recognised"</td>
+<td style="text-align: left;">Install Node.js again, then close and reopen VS Code. Restart the computer if needed.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>npm install</code> is slow or stops</td>
+<td style="text-align: left;">The Wi-Fi is shared. Run it again. Ask a mentor if they have a faster connection or a copy of the files.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Cannot find module</code></td>
+<td style="text-align: left;">You are in the wrong folder or <code>npm install</code> did not finish. Make sure the terminal is in the <code>hackathon-starter</code> folder, then run <code>npm install</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compile fails: "Failed to download compiler"</td>
+<td style="text-align: left;">The first compile needs internet. Check your connection and try again.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compile fails: "requires different compiler version"</td>
+<td style="text-align: left;">The <code>pragma</code> line in your contract does not match version 0.8.24. Use <code>pragma solidity ^0.8.24;</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>insufficient funds</code> or balance zero</td>
+<td style="text-align: left;">You need test AVAX. Go back to Part 3.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>execution reverted</code></td>
+<td style="text-align: left;">Your contract refused the call. For example, a function that only the owner can use was called by someone else. Check your rules.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nonce too low</code>, or "replacement transaction underpriced"</td>
+<td style="text-align: left;">Do not run two scripts at the same time from the same wallet. Wait a minute, then run it again.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Transaction takes a long time</td>
+<td style="text-align: left;">Wait a minute. If the whole room is using the same public connection, it can be slow. Ask a mentor about a backup RPC address.</td>
+</tr>
+<tr>
+<td style="text-align: left;">A long error about connecting</td>
+<td style="text-align: left;">The public connection is busy. In <code>.env</code> you can add this line to use a backup: <code>FUJI_RPC_URL=https://avalanche-fuji-c-chain-rpc.publicnode.com</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">MetaMask shows the wrong network</td>
+<td style="text-align: left;">Switch it to Avalanche Fuji C-Chain, Chain ID 43113.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.env</code> appears on GitHub</td>
+<td style="text-align: left;">Tell a mentor. Stop using that wallet and make a new one. Make sure <code>.gitignore</code> contains <code>.env</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Do I need an Etherscan account or an API key?</strong>
+No. To deploy a contract and send transactions you only need your wallet, the Fuji RPC address and test AVAX. All of that is already in the starter project. Etherscan is the explorer for Ethereum. For Avalanche, Etherscan stopped running the explorer in November 2023, and the Avalanche explorer Snowtrace is now run by Routescan. You use the explorer only to look things up, and you do not need an account for that.</p>
+<p><strong>Do I need an API key for anything today?</strong>
+No. The scripts use the free public Fuji connection. You do not need keys from Alchemy, Infura or anyone else.</p>
+<p><strong>What is "verifying" a contract on the explorer? Do I need it?</strong>
+Verifying publishes your source code on the explorer so people can read it. It is not on the submission list and it is not scored. Skip it today. Ask a mentor if you want to try it later; it may need extra setup.</p>
+<p><strong>Can my team work in parallel?</strong>
+Yes. One person can deploy while others write tests and the README. Share the same GitHub repository. Only one wallet needs to deploy the contract.</p>
+<p><strong>Which should I use, scripts or Remix?</strong>
+Scripts, because they run the same steps every time and your tests run with them. Use Remix if the scripts block you.</p>
+<hr />
+<h2 id="final-checklist-before-you-submit">Final checklist before you submit</h2>
+<ol>
+<li>My contract is deployed on Fuji and I have its address.</li>
+<li>I have at least two successful transaction hashes sent to that contract.</li>
+<li>My GitHub repository is public and has my contract code.</li>
+<li>There is a <code>README.md</code> with my team name, track, problem and why it needs a blockchain.</li>
+<li>There are tests in the <code>test</code> folder and they pass.</li>
+<li>My contract has access control for the sensitive functions.</li>
+<li>The file <code>.env</code> is not on GitHub.</li>
+<li>I submitted the form with my team name spelled exactly the same each time, before 15:45.</li>
+<li>I can show my contract and a transaction on the explorer in the demo.</li>
+</ol>
+<p><strong>Sources for the network details:</strong> Avalanche Docs, Chain Settings (docs.avax.network/build/dapp/chain-settings); Avalanche Builder Hub Fuji page (build.avax.network/docs/quick-start/networks/fuji-testnet); Avalanche Docs, SnowTrace (docs.avax.network/integrations/snowtrace); Chainlist for Fuji (chainlist.org/chain/43113).</p>
+</main>
+<script>
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var btn = document.createElement('button');
+    btn.className = 'copy'; btn.type = 'button'; btn.textContent = 'Copy';
+    btn.addEventListener('click', function () {
+      var text = pre.querySelector('code').innerText;
+      function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done); }
+      else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); }
+    });
+    pre.appendChild(btn);
+  });
+</script>
+</body>
+</html>
