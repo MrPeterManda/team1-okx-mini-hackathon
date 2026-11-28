@@ -182,7 +182,8 @@
       <ol>
         <li><b>There are no live demos.</b> Score each team from the evidence on this page: its contract on Fuji, its code, its written answer, and its demo video if it gave one. A video earns no points of its own; it is one way to see whether each step works.</li>
         <li>Find the team and press <b>Score this team and read the briefing</b>. Everything you need for that team opens there.</li>
-        <li>You do not need to pick numbers. <b>Tick each statement that is true</b> and the page works out the score. Do all four sections; the form will not send until each has a score.</li>
+        <li>You do not need to pick numbers. <b>Tick each statement that is true</b> and the page works out the score. Do the three sections that ask for ticks; the form will not send until each has a score.</li>
+        <li><b>Access controls and code quality is scored automatically</b> from the checks of the team's code: access control 2, tests 1, a README 1, successful transactions on Fuji 1. You do not need to do anything in that section.</li>
         <li>If <b>nothing</b> in a section is true, type <b>0</b> in that section's score box.</li>
         <li>Some statements are already ticked. Those ticks come from the automatic checks, which looked at the team's contract on Fuji and its repository. Look at them anyway and change any you disagree with.</li>
         <li>Where a link is shown, open it. The page tells you what to look for.</li>
@@ -297,7 +298,15 @@
         var fresh = !ticks[key];
         var mine = ticks[key] || (ticks[key] = {});
         var boxEl = el('div', 'ticks');
-        boxEl.appendChild(el('p', 'aidhead', 'Tick each one that is true:'));
+        // Access control and code quality is scored from the automatic checks, so a judge has nothing to do there.
+        var automatic = key === 'technical';
+        var unread = automatic && /Repository could not be read|Repository link not recognised|No repository submitted yet|No Solidity source found/.test(String(t.flags || ''));
+        boxEl.appendChild(el('p', 'aidhead', automatic ? 'Scored automatically. You do not need to do anything here.' : 'Tick each one that is true:'));
+        if (automatic) {
+          boxEl.appendChild(el('p', 'advice', unread
+            ? 'The automatic checks could not read this team’s code, so nothing is ticked and the score is 0. Change a tick only if you look at the code yourself and find it.'
+            : 'The ticks below come from the automatic checks of the team’s code and its transactions on Fuji. Change one only if you looked at the code yourself and the check is wrong.'));
+        }
         var refresh = function () {
           var sum = 0;
           list.forEach(function (item, i) { if (mine[i]) sum += item[1]; });
@@ -316,10 +325,13 @@
           boxEl.appendChild(row);
         });
         form.appendChild(boxEl);
-        form.appendChild(el('p', 'advice', 'Score worked out from your ticks, out of ' + max + '. Change the number only if you have a reason.'));
+        form.appendChild(el('p', 'advice', automatic
+          ? 'Score worked out automatically, out of ' + max + '.'
+          : 'Score worked out from your ticks, out of ' + max + '. Change the number only if you have a reason.'));
         // Show a score straight away only when something is already ticked; an untouched list stays empty so it cannot be skipped by accident.
         var any = false; list.forEach(function (item, i) { if (mine[i]) any = true; });
-        if (fresh && any && !draft[key]) refresh();
+        // The automatic section always shows its score, 0 included, so the judge never has to fill it in.
+        if (fresh && (any || automatic) && !draft[key]) refresh();
       }
       if (kind === 'num') { input.inputMode = 'decimal'; input.autocomplete = 'off'; }
       if (kind === 'area') input.rows = 3;
