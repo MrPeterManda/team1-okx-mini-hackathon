@@ -180,7 +180,7 @@
     <details class="howto" open>
       <summary>How to judge: read this first</summary>
       <ol>
-        <li><b>There are no live demos.</b> Score each team from the evidence on this page: its contract on Fuji, its code, its written answer, and its demo video if it gave one.</li>
+        <li><b>There are no live demos.</b> Score each team from the evidence on this page: its contract on Fuji, its code, its written answer, and its demo video if it gave one. A video earns no points of its own; it is one way to see whether each step works.</li>
         <li>Find the team and press <b>Score this team and read the briefing</b>. Everything you need for that team opens there.</li>
         <li>You do not need to pick numbers. <b>Tick each statement that is true</b> and the page works out the score. Do all four sections; the form will not send until each has a score.</li>
         <li>If <b>nothing</b> in a section is true, type <b>0</b> in that section's score box.</li>
@@ -253,7 +253,7 @@
   // Each criterion: key, label, maximum, the question, and what each range of marks means.
   var SCORE_FIELDS = [
     ['demo', 'Working product on Fuji', 20, 'Does the contract do what its track asks, with real transactions on Fuji?',
-      [['0 to 5', 'Nothing ran live.'], ['6 to 10', 'Some steps ran, not the whole workflow.'], ['11 to 15', 'Every required step ran live on Fuji.'], ['16 to 20', 'All steps ran, plus a failure case or an extension shown working.']]],
+      [['0 to 5', 'Nothing works on Fuji.'], ['6 to 10', 'Some steps ran, not the whole workflow.'], ['11 to 15', 'Every required step happened on Fuji.'], ['16 to 20', 'All steps ran, plus a failure case or an extension shown working.']]],
     ['useful', 'Practical usefulness and clarity of the problem', 20, 'Is the user problem clear and real, and is the case for using a blockchain convincing?',
       [['0 to 5', 'The problem or the user is unclear.'], ['6 to 10', 'A real problem, but a database would do.'], ['11 to 15', 'A clear user and a sound reason to use a blockchain.'], ['16 to 20', 'Convincing, specific, and honest about the limits.']]],
     ['technical', 'Access controls and code quality shown', 5, 'Does the contract stop unauthorised actions, and is the code tidy and tested?',
@@ -340,12 +340,12 @@
       var repoRead = !/Repository could not be read|Repository link not recognised|No repository submitted yet/.test(flags);
       if (key === 'demo') {
         var steps = TRACK_STEPS[t.track] || ['The workflow its track asks for'];
-        var each = 8 / steps.length;
+        // A demo video is evidence for the steps, not a score of its own, so a team without one is not capped.
+        var each = 12 / steps.length;
         var fujiOk = !/Fuji check failed/.test(flags);
         var out = [['A contract is deployed on Fuji at the address the team gave', 4, fujiOk && Number(parts[0]) > 0],
                    ['At least two successful transactions were sent to that contract', 4, fujiOk && Number(parts[1]) >= 10]];
         steps.forEach(function (st) { out.push(['The briefing, the code or the demo video shows this step: ' + st.charAt(0).toLowerCase() + st.slice(1), each, false]); });
-        out.push(['The team gave a demo video, and it shows the product working', 4, false]);
         return out;
       }
       if (key === 'useful') {
