@@ -59,6 +59,13 @@
   .formbox { background: var(--snow); border: 1px solid var(--line); }
   .formbox .top { display: flex; gap: 10px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .formbox .top p { margin: 0; color: var(--slate); font-size: 14px; flex: 1 1 220px; }
+  .saved { padding: 16px 14px; border-bottom: 6px solid var(--red); }
+  .saved p { margin: 0 0 12px; }
+  .saved .note { color: var(--slate); font-size: 14px; margin: 10px 0 0; }
+  .saved .note:empty { display: none; }
+  .lookup textarea, .lookup select { width: 100%; font: inherit; color: inherit; padding: 10px 12px; min-height: 44px; border: 2px solid var(--line); border-radius: 6px; background: #fff; margin: 0 0 10px; }
+  .lookup textarea { min-height: 84px; resize: vertical; }
+  .lookup textarea:focus, .lookup select:focus { border-color: var(--ink); }
   .formbox iframe { display: block; width: 100%; height: 1500px; border: 0; }
 </style>
 </head>
@@ -117,7 +124,7 @@
         <li>Originality compared with other teams <span class="pts">(10)</span></li>
       </ul>
       <p>That is 50 points. The judges award the other 50 on your project: what it does on Fuji, your written answer and your code. There are no live demos.</p>
-      <p><b>Deployed project and demo video:</b> the <b>Demo link</b> box on the form takes both. Paste the link to your deployed project and the link to your demo video in that one box, with a space between them. If you only have one, paste that one. Each link must start with https:// and anyone with the link must be able to open it.</p>
+      <p><b>Deployed project and demo video:</b> give the link to your deployed project and the link to your demo video in their own boxes under “Type your answers once”. Both go into the form’s <b>Demo link</b> box, with a space between them. If you only have one, give that one. Each link must start with https:// and anyone with the link must be able to open it.</p>
 
       <h2>Check your automatic score</h2>
       <p>Type your team name exactly as you sent it. Scores appear about a minute after you submit.</p>
@@ -130,6 +137,35 @@
     </section>
 
     <section class="formbox" aria-label="Submission form">
+      <div class="saved">
+        <h2>Type your answers once</h2>
+        <p>What you type here is saved on this device as you type, so you do not have to type it again. Change anything you like, put your answers into the form, then press Submit at the bottom of the form. One submission per team counts: your latest one.</p>
+        <form id="savedForm" class="lookup">
+          <label for="sv_team">Team name</label>
+          <input id="sv_team" name="team" autocomplete="off" maxlength="80">
+          <label for="sv_track">Track</label>
+          <select id="sv_track" name="track">
+            <option value="">Choose your track</option>
+            <option>Lay-by Smart</option><option>TaxiLedger</option><option>ShopCredit</option><option>Stokvel Vault</option><option>TabProof</option>
+          </select>
+          <label for="sv_members">Team members (full names)</label>
+          <textarea id="sv_members" name="members" maxlength="600"></textarea>
+          <label for="sv_repo">Public GitHub repository link</label>
+          <input id="sv_repo" name="repo" autocomplete="off" maxlength="200" inputmode="url">
+          <label for="sv_contract">Fuji contract address</label>
+          <input id="sv_contract" name="contract" autocomplete="off" maxlength="60">
+          <label for="sv_tx">Transaction hashes</label>
+          <textarea id="sv_tx" name="tx" maxlength="700"></textarea>
+          <label for="sv_why">Why does this need a blockchain?</label>
+          <textarea id="sv_why" name="why" maxlength="1500"></textarea>
+          <label for="sv_site">Deployed project link (optional, starts with https://)</label>
+          <input id="sv_site" name="site" autocomplete="off" maxlength="200" inputmode="url">
+          <label for="sv_video">Demo video link (optional, starts with https://)</label>
+          <input id="sv_video" name="video" autocomplete="off" maxlength="200" inputmode="url">
+          <button class="primary" type="submit">Put my answers into the form</button>
+        </form>
+        <p id="savedNote" class="note" role="status" aria-live="polite"></p>
+      </div>
       <div class="top">
         <p>If the form does not appear below, open it in a new tab.</p>
         <a class="primary" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSdnfD38NXSJzg1aVOSPsc2vEfjRZfC9zkpxiudXd2-PRQhZYw/viewform">Open the submission form</a>
@@ -180,6 +216,60 @@
       .then(function (res) { btn.disabled = false; show(res); },
             function () { btn.disabled = false; say('Your score could not be loaded just now. Try again in a moment.'); });
   });
+})();
+</script>
+<script>
+// Saved answers: kept in this browser only, and put into Google's form as a pre-filled link.
+// Google's form still receives the submission, so nothing here can lose one.
+(function () {
+  try {
+    var KEY = 'team1okx-answers-v1';
+    var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdnfD38NXSJzg1aVOSPsc2vEfjRZfC9zkpxiudXd2-PRQhZYw/viewform';
+    var MAP = { team: '666610730', track: '1966682763', members: '1080303612', repo: '1233496422', contract: '1244481411', tx: '429875219', why: '1826950524' };
+    var DEMO = '42720209';
+    var NAMES = ['team', 'track', 'members', 'repo', 'contract', 'tx', 'why', 'site', 'video'];
+    var f = document.getElementById('savedForm'), note = document.getElementById('savedNote');
+    var frame = document.querySelector('.formbox iframe'), open = document.querySelector('.formbox .top a');
+    if (!f || !frame) return;
+    function read() { var o = {}; NAMES.forEach(function (k) { o[k] = String(f.elements[k].value || ''); }); return o; }
+    function any(o) { return NAMES.some(function (k) { return o[k].trim(); }); }
+    function store() { try { localStorage.setItem(KEY, JSON.stringify(read())); return true; } catch (e) { return false; } }
+    function link(o, embedded) {
+      var q = ['usp=pp_url'];
+      Object.keys(MAP).forEach(function (k) { if (o[k].trim()) q.push('entry.' + MAP[k] + '=' + encodeURIComponent(o[k].trim())); });
+      var demo = [o.site.trim(), o.video.trim()].filter(Boolean).join(' ');
+      if (demo) q.push('entry.' + DEMO + '=' + encodeURIComponent(demo));
+      if (embedded) q.push('embedded=true');
+      return FORM + '?' + q.join('&');
+    }
+    function apply(o) { frame.src = link(o, true); if (open) open.href = link(o, false); }
+    function clock() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+    if (saved && typeof saved === 'object') {
+      NAMES.forEach(function (k) { if (typeof saved[k] === 'string') f.elements[k].value = saved[k]; });
+      var now = read();
+      if (any(now)) { apply(now); note.textContent = 'Your saved answers are back, and already in the form below. Change anything here, then put your answers into the form again.'; }
+    }
+
+    var timer = null;
+    f.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        note.textContent = store() ? 'Saved on this device at ' + clock() + '.' : 'This browser is not saving your answers; they stay only while this page is open.';
+      }, 400);
+    });
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var o = read();
+      if (!any(o)) { note.textContent = 'Type your answers first.'; return; }
+      store();
+      apply(o);
+      note.textContent = 'Your answers are in the form below. Check them, then press Submit at the bottom of the form. Nothing is sent until you press Submit.';
+      if (frame.scrollIntoView) frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  } catch (e) { /* the form below still works without saved answers */ }
 })();
 </script>
 </body>
