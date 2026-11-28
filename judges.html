@@ -52,6 +52,10 @@
   .tracks button { border: 1px solid var(--line); background: var(--snow); border-radius: 999px; padding: 6px 12px; min-height: 40px; cursor: pointer; }
   .tracks button[aria-pressed="true"] { border-color: var(--red); background: var(--red); color: #fff; font-weight: 600; }
 
+  .howto { background: var(--snow); border: 1px solid var(--line); border-left: 6px solid var(--ink); margin: 16px 0 0; }
+  .howto > summary { cursor: pointer; padding: 14px 16px; font: 700 18px/1.2 var(--display); min-height: 44px; }
+  .howto ol { margin: 0; padding: 0 16px 14px 38px; max-width: 72ch; }
+  .howto li { margin: 0 0 8px; }
   .notice { background: var(--snow); border: 1px solid var(--line); border-left: 6px solid var(--red); padding: 16px; margin: 18px 0; }
   .notice h2 { font: 700 20px/1.2 var(--display); margin: 0 0 6px; }
   .notice p { margin: 0 0 10px; }
@@ -173,6 +177,19 @@
   </section>
 
   <section id="app" class="hidden">
+    <details class="howto" open>
+      <summary>How to judge: read this first</summary>
+      <ol>
+        <li>Find the team and press <b>Score this team and read the briefing</b>. Everything you need for that team opens there.</li>
+        <li>You do not need to pick numbers. <b>Tick each statement that is true</b> and the page works out the score. Do all four sections; the form will not send until each has a score.</li>
+        <li>The section on access controls and code quality may already have ticks. They come from the automatic checks. Look at them anyway, and tick <b>The demo ran without errors</b> yourself if it did.</li>
+        <li>Where a link is shown, open it. The page tells you what to look for.</li>
+        <li><b>Work started before today is allowed, but score only what was added today.</b> Ask the team what they built today.</li>
+        <li>The briefing is written by AI from the team's code and can be wrong. Treat anything it warns about as a question to ask the team, not as a mark against them.</li>
+        <li>Type your <b>full name</b> the same way for every team, and do not share a phone or laptop with another judge.</li>
+        <li>Press <b>Submit score</b> and wait for <b>Score saved</b> before you move to the next team. If it says the score has not appeared, press Submit score again.</li>
+      </ol>
+    </details>
     <div class="bar">
       <div class="switch" role="group" aria-label="View">
         <button type="button" id="viewTeams" aria-pressed="true">Teams</button>
