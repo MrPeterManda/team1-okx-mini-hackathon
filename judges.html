@@ -72,7 +72,6 @@
   .actions { grid-column: 1 / -1; display: flex; gap: 10px 12px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
   .actions .primary { padding: 10px 16px; }
   .toggle { border: 2px solid var(--ink); border-radius: 6px; padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
-  .team > summary:hover .toggle { background: var(--glacier); }
   .team[open] .when-closed, .team:not([open]) .when-open { display: none; }
   .body { padding: 16px; display: grid; gap: 18px; }
   .body h3 { font: 700 15px/1.3 var(--body); margin: 0 0 4px; }
@@ -97,6 +96,21 @@
   td.total { font: 700 20px/1 var(--display); }
   tr.out td { color: var(--slate); }
   .scroll { overflow-x: auto; }
+  .scorebox { border: 2px solid var(--ink); padding: 14px; }
+  .scorebox h3 { font: 700 19px/1.2 var(--display); margin: 0 0 4px; }
+  .scorebox label { display: block; font-weight: 600; margin: 14px 0 2px; }
+  .scorebox .advice { margin: 0 0 6px; }
+  .scorebox input, .scorebox textarea { width: 100%; font: inherit; color: inherit; padding: 10px 12px; min-height: 44px; border: 2px solid var(--line); border-radius: 6px; background: #fff; }
+  .scorebox input:focus, .scorebox textarea:focus { border-color: var(--ink); }
+  .scorebox button.primary { margin: 12px 0 10px; font: inherit; font-weight: 600; }
+  .scorebox button[disabled] { opacity: .6; cursor: default; }
+  .scorenote { margin: 12px 0 0; font-weight: 600; }
+  .scorenote:empty { display: none; }
+  .scorenote.good { color: var(--green); }
+  .scorenote.bad { color: var(--red-deep); }
+  .toggle { background: var(--red); border-color: var(--red); color: #fff; }
+  .team[open] .toggle { background: none; border-color: var(--ink); color: inherit; }
+  .team > summary:hover .toggle { background: var(--red-deep); border-color: var(--red-deep); color: #fff; }
   .hidden { display: none !important; }
   @media (max-width: 520px) {
     th, td { padding: 9px 7px; }
@@ -162,7 +176,8 @@
   try { CODE = (new URLSearchParams(window.location.search).get('code') || '').trim(); } catch (err) { CODE = ''; }
   var PARTS = [['Deployment', 10], ['Transactions', 10], ['Why blockchain', 5], ['README', 5], ['Tests', 5], ['Access control', 5], ['Originality', 10]];
   var HEADINGS = ['What it does', 'Track fit', 'Questions to ask', 'Why blockchain answer'];
-  var state = { teams: [], track: 'All tracks', view: 'teams', open: {} };
+  var state = { teams: [], track: 'All tracks', view: 'teams', open: {}, drafts: {}, judge: '' };
+  try { state.judge = localStorage.getItem('judgeName') || ''; } catch (err) { state.judge = ''; }
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -194,6 +209,122 @@
     return box;
   }
 
+  var SCORE_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfLDcPEypFeNCYhQ_RalbHU99Olv2GjmnGvPrwios9Rb2LAFA/formResponse';
+  var SCORE_IDS = { judge: 470001372, team: 1309272522, demo: 1087894354, useful: 422556625, technical: 1701513349, potential: 553622788, comments: 541257492 };
+  var SCORE_FIELDS = [
+    ['demo', 'Live demo of the track workflow', 20, 'Did the team run the required workflow for its track live, with real transactions on Fuji?'],
+    ['useful', 'Practical usefulness and clarity of the problem', 20, 'Is the user problem clear and real, and is the case for using a blockchain convincing?'],
+    ['technical', 'Access controls and code quality shown', 5, 'Does the contract stop unauthorised actions, and is the code tidy and tested?'],
+    ['potential', 'Differentiation and potential to develop further', 5, 'Does it stand out, and is there a sensible next milestone?']
+  ];
+  var uid = 0;
+
+  // The scoring form for one team. What a judge has typed is kept in state.drafts,
+  // so a refresh of the list does not wipe a half-entered score.
+  function scoreBox(t) {
+    var draft = state.drafts[t.team] || (state.drafts[t.team] = {});
+    var wrap = el('div', 'scorebox');
+    wrap.appendChild(el('h3', '', 'Score this team'));
+    var form = el('form'); form.noValidate = true;
+    var inputs = {};
+    function field(key, label, help, kind, max) {
+      var id = 'f' + (++uid);
+      var lab = el('label', '', label + (max ? ' (0 to ' + max + ')' : '')); lab.htmlFor = id;
+      form.appendChild(lab);
+      if (help) form.appendChild(el('p', 'advice', help));
+      var input = el(kind === 'area' ? 'textarea' : 'input');
+      input.id = id;
+      if (kind === 'num') { input.inputMode = 'decimal'; input.autocomplete = 'off'; }
+      if (kind === 'area') input.rows = 3;
+      var start = key === 'judge' ? (draft.judge || state.judge || '') : (draft[key] || '');
+      input.value = start;
+      input.addEventListener('input', function () {
+        draft[key] = input.value;
+        if (key === 'judge') { state.judge = input.value; try { localStorage.setItem('judgeName', input.value); } catch (err) { /* not available */ } }
+      });
+      form.appendChild(input);
+      inputs[key] = input;
+    }
+    field('judge', 'Your name', 'Type it the same way for every team.', 'text');
+    SCORE_FIELDS.forEach(function (f) { field(f[0], f[1], f[3], 'num', f[2]); });
+    field('comments', 'Comments (optional)', '', 'area');
+    var note = el('p', 'scorenote'); note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
+    if (draft.note) { note.textContent = draft.note; note.className = 'scorenote ' + (draft.noteKind || ''); }
+    form.appendChild(note);
+    var send = el('button', 'primary', draft.sending ? 'Sending' : 'Submit score'); send.type = 'submit'; send.disabled = !!draft.sending;
+    form.appendChild(send);
+    var alt = el('p', 'advice');
+    alt.appendChild(document.createTextNode('If this will not send, use the '));
+    var a = el('a', '', 'Google Form'); a.href = safeUrl(t.scoreUrl); a.rel = 'noopener'; alt.appendChild(a);
+    alt.appendChild(document.createTextNode(' instead.'));
+    form.appendChild(alt);
+
+    function tell(kind, text) { draft.note = text; draft.noteKind = kind; note.textContent = text; note.className = 'scorenote ' + kind; }
+    function finish(kind, text, clear) {
+      draft.sending = false;
+      if (clear) { SCORE_FIELDS.forEach(function (f) { draft[f[0]] = ''; }); draft.comments = ''; }
+      draft.note = text; draft.noteKind = kind;
+      render();
+    }
+    // When did this judge last score this team, according to the server?
+    function myTime(teams, key) {
+      var at = 0;
+      (teams || []).forEach(function (x) { if (x.team === t.team) at = Number((x.scoreTimes || {})[key]) || 0; });
+      return at;
+    }
+    // Keep asking until this judge's own score for this team is newer than it was before sending.
+    function waitFor(key, before, total, tries) {
+      setTimeout(function () {
+        getData(function (res) {
+          if (res && res.ok) {
+            state.teams = res.teams || [];
+            if (myTime(state.teams, key) > before) { finish('good', 'Score saved: ' + total + ' out of 50.', true); return; }
+          }
+          if (tries > 0) waitFor(key, before, total, tries - 1);
+          else finish('bad', 'Your score was sent, but it has not appeared after a minute. Press Submit score again; if it still does not appear, use the Google Form link below.', false);
+        }, function () {
+          if (tries > 0) waitFor(key, before, total, tries - 1);
+          else finish('bad', 'Your score was sent, but the page could not check that it arrived. Press Refresh; if this team does not show your score, submit again.', false);
+        });
+      }, 4000);
+    }
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var judge = inputs.judge.value.trim();
+      if (!judge) { tell('bad', 'Enter your name.'); inputs.judge.focus(); return; }
+      var total = 0, body = new URLSearchParams();
+      for (var i = 0; i < SCORE_FIELDS.length; i++) {
+        var f = SCORE_FIELDS[i], raw = inputs[f[0]].value.trim().replace(',', '.');
+        var n = raw === '' ? NaN : Number(raw);
+        if (isNaN(n) || n < 0 || n > f[2]) { tell('bad', f[1] + ': enter a number from 0 to ' + f[2] + '.'); inputs[f[0]].focus(); return; }
+        total += n;
+        body.append('entry.' + SCORE_IDS[f[0]], String(n));
+      }
+      body.append('entry.' + SCORE_IDS.judge, judge);
+      body.append('entry.' + SCORE_IDS.team, t.team);
+      body.append('entry.' + SCORE_IDS.comments, inputs.comments.value.trim());
+      total = Math.round(total * 10) / 10;
+      draft.sending = true; send.disabled = true; send.textContent = 'Sending';
+      tell('', 'Sending your score.');
+      var key = nameKey(judge);
+      var post = function (before) {
+        // no-cors: the page cannot read Google's reply, so success is only claimed once the server shows this judge's score.
+        fetch(SCORE_FORM, { method: 'POST', mode: 'no-cors', credentials: 'omit', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+          .then(function () { waitFor(key, before, total, 14); },
+                function () { finish('bad', 'Your score could not be sent. Check your connection and press Submit score again.', false); });
+      };
+      // Take a fresh reading first, so an older score cannot be mistaken for this one.
+      // If that reading fails, nothing is sent: a stale reading could let an older score pass for this one.
+      getData(function (res) {
+        if (res && res.ok) post(myTime(res.teams, key));
+        else finish('bad', 'The page could not reach the server, so nothing was sent. Press Submit score again.', false);
+      }, function () { finish('bad', 'The page could not reach the server, so nothing was sent. Press Submit score again.', false); });
+    });
+    wrap.appendChild(form);
+    return wrap;
+  }
+
   function teamCard(t) {
     var d = el('details', 'team');
     d.open = !!state.open[t.team];
@@ -212,19 +343,17 @@
       (t.flags || '').split(';').forEach(function (f) { if (f.trim()) fl.appendChild(el('span', 'flag', f.trim())); });
       s.appendChild(fl);
     }
-    // Make it plain that the card opens, and put scoring one tap away.
+    // Make it plain that the card opens; the scoring form is the first thing inside.
     var act = el('span', 'actions');
-    var go0 = el('a', 'primary', 'Score this team');
-    go0.href = safeUrl(t.scoreUrl); go0.rel = 'noopener';
-    act.appendChild(go0);
     var tog = el('span', 'toggle');
-    tog.appendChild(el('span', 'when-closed', 'Show briefing and checks'));
-    tog.appendChild(el('span', 'when-open', 'Hide briefing and checks'));
+    tog.appendChild(el('span', 'when-closed', 'Score this team and read the briefing'));
+    tog.appendChild(el('span', 'when-open', 'Close'));
     act.appendChild(tog);
     s.appendChild(act);
     d.appendChild(s);
 
     var b = el('div', 'body');
+    b.appendChild(scoreBox(t));
     var links = el('div', 'links');
     if (t.repo) {
       var r = el('a', 'plain', 'Repository: ' + t.repo);
@@ -331,26 +460,36 @@
     $('gateInput').focus();
   }
 
+  // Fetches the teams. ok(result) or fail().
+  function getData(ok, fail) {
+    fetch(API + '?api=data&code=' + encodeURIComponent(CODE), { credentials: 'omit', redirect: 'follow', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(ok, fail);
+  }
+
+  // The same short key the server makes from a judge's name, so the page can look
+  // for this judge's own score without the server sending any names.
+  function nameKey(name) {
+    var t = String(name || '').trim().toLowerCase(), h = 0x811c9dc5;
+    for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+
   function load() {
     if (!CODE) { askCode(); return; }
     $('stamp').textContent = 'Checking for new submissions.';
-    var onData = function (res) {
+    getData(function (res) {
         if (!res || !res.ok) { CODE = ''; askCode('That passcode was not accepted. Check it with the organiser and try again.'); return; }
         state.teams = res.teams || [];
         show('loading', false); show('gate', false); show('app', true);
         $('stamp').textContent = 'Up to date at ' + res.updated + ' South African time. This page checks again every minute.';
         render();
-    };
-    var onFail = function () {
+    }, function () {
         show('loading', false); show('app', true);
         $('stamp').textContent = 'The teams could not be loaded just now. Press Refresh to try again.';
         // Keep whatever was on screen; do not claim that no team has submitted.
         if (state.teams.length) render();
-    };
-    // credentials omit: no Google cookies are sent, so several signed-in accounts cannot break it.
-    fetch(API + '?api=data&code=' + encodeURIComponent(CODE), { credentials: 'omit', redirect: 'follow', cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
-      .then(onData, onFail);
+    });
   }
 
   $('gateForm').addEventListener('submit', function (ev) {
@@ -363,7 +502,12 @@
   $('refresh').addEventListener('click', load);
   $('viewTeams').addEventListener('click', function () { state.view = 'teams'; render(); });
   $('viewBoard').addEventListener('click', function () { state.view = 'board'; render(); });
-  setInterval(function () { if (CODE && !document.hidden) load(); }, 60000);
+  function typing() {
+    var n = document.activeElement;
+    return !!n && (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA') && n.id !== 'gateInput';
+  }
+  // Do not redraw the list under a judge who is typing a score.
+  setInterval(function () { if (CODE && !document.hidden && !typing()) load(); }, 60000);
   load();
 })();
 </script>
