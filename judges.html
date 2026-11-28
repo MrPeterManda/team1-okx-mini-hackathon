@@ -116,6 +116,7 @@
   .aid ul li { margin: 0 0 2px; }
   .aid li.yes { color: var(--green); font-weight: 600; }
   .aid li.no { color: var(--red-deep); font-weight: 600; }
+  .aid li.unknown { color: var(--amber); font-weight: 600; }
   .aid a.check { font-weight: 600; }
   .scorenote { margin: 12px 0 0; font-weight: 600; }
   .scorenote:empty { display: none; }
@@ -282,7 +283,6 @@
       form.appendChild(input);
       inputs[key] = input;
     }
-    // What the judge needs beside a criterion: the track's required steps, or the team's own answer.
     // Beside each criterion: what to check, a link to check it, what to look for,
     // and what the automatic checks already found. Everything the judge needs is here.
     function aid(key) {
@@ -295,10 +295,14 @@
       function linkLine(text, href) {
         var p = el('p'); var a = el('a', 'check', text); a.href = href; a.rel = 'noopener'; p.appendChild(a); box.appendChild(p);
       }
-      function found(items) {
+      // A score of 0 can mean "missing" or "the check could not run". Never report the second as the first.
+      var fujiFailed = /Fuji check failed/.test(flags);
+      var repoFailed = /Repository could not be read|Repository link not recognised|No repository submitted yet/.test(flags);
+      function found(items, notChecked) {
         head('The automatic checks found:');
         var ul = el('ul');
-        items.forEach(function (it) { ul.appendChild(el('li', it[1] ? 'yes' : 'no', (it[1] ? 'Yes: ' : 'No: ') + it[0])); });
+        if (notChecked) ul.appendChild(el('li', 'unknown', notChecked));
+        else items.forEach(function (it) { ul.appendChild(el('li', it[1] ? 'yes' : 'no', (it[1] ? 'Yes: ' : 'No: ') + it[0])); });
         box.appendChild(ul);
       }
       if (key === 'demo') {
@@ -312,12 +316,15 @@
         if (hasContract) {
           linkLine('Open the contract on the Fuji explorer', 'https://testnet.snowtrace.io/address/' + t.contract);
           line('Look for: function calls in the Transactions list, not only the deployment. Refresh while the team demos; a new transaction should appear for each step.');
+        } else if (String(t.contract || '').trim()) {
+          line('The address the team gave is not a valid Fuji address, so there is nothing to open on the explorer: ' + String(t.contract).trim());
         } else {
           line('This team has not submitted a contract address, so there is nothing to open on the explorer yet.');
         }
         if (/^https:\/\//.test(String(t.demo || ''))) linkLine('Open the team’s demo link', String(t.demo));
         found([['a contract at the address the team gave, on Fuji', Number(parts[0]) > 0],
-               ['two successful transactions sent to that contract', Number(parts[1]) >= 10]]);
+               ['two successful transactions sent to that contract', Number(parts[1]) >= 10]],
+              fujiFailed ? 'Not checked: the Fuji check failed for this team. Ask the organiser to re-check it, and rely on the explorer link above.' : '');
         return box;
       }
       if (key === 'useful') {
@@ -331,14 +338,16 @@
         line('Look for: who is allowed to call each function that moves money or changes records, and a folder of tests. Ask the team to show an unauthorised call being refused.');
         found([['access control in the contract code', Number(parts[5]) > 0],
                ['tests in the repository', Number(parts[4]) > 0],
-               ['a README', Number(parts[3]) > 0]]);
+               ['a README', Number(parts[3]) > 0]],
+              repoFailed ? 'Not checked: the repository could not be read (it may be private, empty or not given). Ask the team to show the code.' : '');
         return box;
       }
       if (key === 'potential') {
         line('Look for: what is the team’s own idea beyond the starter project, and a believable next step.');
         head('The automatic checks found:');
         var ul2 = el('ul');
-        ul2.appendChild(el('li', '', 'Originality compared with the other teams: ' + (Number(parts[6]) || 0) + ' out of 10.'));
+        if (repoFailed) ul2.appendChild(el('li', 'unknown', 'Not checked: the repository could not be read, so the code was not compared with other teams.'));
+        else ul2.appendChild(el('li', '', 'Originality compared with the other teams: ' + (Number(parts[6]) || 0) + ' out of 10.'));
         if (/Similar to/.test(flags)) ul2.appendChild(el('li', 'no', 'The code is very similar to another team’s. Ask both teams about it.'));
         if (/Only the starter contract/.test(flags)) ul2.appendChild(el('li', 'no', 'Only the starter contract was found; no code of the team’s own.'));
         box.appendChild(ul2);
