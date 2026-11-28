@@ -104,6 +104,14 @@
   .scorebox input:focus, .scorebox textarea:focus { border-color: var(--ink); }
   .scorebox button.primary { margin: 12px 0 10px; font: inherit; font-weight: 600; }
   .scorebox button[disabled] { opacity: .6; cursor: default; }
+  .bands { list-style: none; margin: 0 0 8px; padding: 0; font-size: 14px; }
+  .bands li { display: flex; gap: 10px; padding: 3px 0; margin: 0; }
+  .bands b { min-width: 64px; font-variant-numeric: tabular-nums; }
+  .aid { background: var(--glacier); border-left: 4px solid var(--line); padding: 10px 12px; margin: 0 0 8px; font-size: 14px; }
+  .aid p, .aid ol { margin: 0 0 6px; max-width: none; }
+  .aid ol { padding-left: 20px; }
+  .aid .aidhead { font-weight: 600; }
+  .aid .quote { white-space: pre-wrap; overflow-wrap: anywhere; }
   .scorenote { margin: 12px 0 0; font-weight: 600; }
   .scorenote:empty { display: none; }
   .scorenote.good { color: var(--green); }
@@ -211,12 +219,25 @@
 
   var SCORE_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfLDcPEypFeNCYhQ_RalbHU99Olv2GjmnGvPrwios9Rb2LAFA/formResponse';
   var SCORE_IDS = { judge: 470001372, team: 1309272522, demo: 1087894354, useful: 422556625, technical: 1701513349, potential: 553622788, comments: 541257492 };
+  // Each criterion: key, label, maximum, the question, and what each range of marks means.
   var SCORE_FIELDS = [
-    ['demo', 'Live demo of the track workflow', 20, 'Did the team run the required workflow for its track live, with real transactions on Fuji?'],
-    ['useful', 'Practical usefulness and clarity of the problem', 20, 'Is the user problem clear and real, and is the case for using a blockchain convincing?'],
-    ['technical', 'Access controls and code quality shown', 5, 'Does the contract stop unauthorised actions, and is the code tidy and tested?'],
-    ['potential', 'Differentiation and potential to develop further', 5, 'Does it stand out, and is there a sensible next milestone?']
+    ['demo', 'Live demo of the track workflow', 20, 'Did the team run the required workflow for its track live, with real transactions on Fuji?',
+      [['0 to 5', 'Nothing ran live.'], ['6 to 10', 'Some steps ran, not the whole workflow.'], ['11 to 15', 'Every required step ran live on Fuji.'], ['16 to 20', 'All steps ran, plus a failure case or an extension shown working.']]],
+    ['useful', 'Practical usefulness and clarity of the problem', 20, 'Is the user problem clear and real, and is the case for using a blockchain convincing?',
+      [['0 to 5', 'The problem or the user is unclear.'], ['6 to 10', 'A real problem, but a database would do.'], ['11 to 15', 'A clear user and a sound reason to use a blockchain.'], ['16 to 20', 'Convincing, specific, and honest about the limits.']]],
+    ['technical', 'Access controls and code quality shown', 5, 'Does the contract stop unauthorised actions, and is the code tidy and tested?',
+      [['0 to 1', 'Anyone can call anything.'], ['2 to 3', 'The main actions are restricted.'], ['4 to 5', 'Restricted, tested and tidy.']]],
+    ['potential', 'Differentiation and potential to develop further', 5, 'Does it stand out, and is there a sensible next milestone?',
+      [['0 to 1', 'The starter with small changes.'], ['2 to 3', 'A working idea of their own.'], ['4 to 5', 'Stands out, with a believable next step.']]]
   ];
+  // The steps each track asks a team to show, from the event page.
+  var TRACK_STEPS = {
+    'Lay-by Smart': ['Creates a lay-by agreement', 'Records customer instalments', 'Tracks the outstanding balance', 'Handles cancellations or refunds'],
+    'TaxiLedger': ['Registers a taxi operator', 'Records member contributions', 'Issues verifiable payment records'],
+    'ShopCredit': ['Creates an IOU', 'Records the customer\u2019s acknowledgement', 'Accepts partial repayments', 'Closes the account once fully settled'],
+    'Stokvel Vault': ['Registers group members', 'Tracks individual contributions', 'Implements agreed payout rules', 'Releases funds only when the required approval conditions are met'],
+    'TabProof': ['Opens a bonded tab for a trader', 'Accepts signed payment vouchers created off-chain', 'Pays a supplier when a voucher is redeemed', 'Punishes a trader who signs two different vouchers with the same number', 'Returns the unspent bond when the tab closes']
+  };
   var uid = 0;
 
   // The scoring form for one team. What a judge has typed is kept in state.drafts,
@@ -227,11 +248,22 @@
     wrap.appendChild(el('h3', '', 'Score this team'));
     var form = el('form'); form.noValidate = true;
     var inputs = {};
-    function field(key, label, help, kind, max) {
+    function field(key, label, help, kind, max, bands, extra) {
       var id = 'f' + (++uid);
       var lab = el('label', '', label + (max ? ' (0 to ' + max + ')' : '')); lab.htmlFor = id;
       form.appendChild(lab);
       if (help) form.appendChild(el('p', 'advice', help));
+      if (extra) form.appendChild(extra);
+      if (bands) {
+        var guide = el('ul', 'bands');
+        bands.forEach(function (band) {
+          var li = el('li');
+          li.appendChild(el('b', '', band[0]));
+          li.appendChild(el('span', '', band[1]));
+          guide.appendChild(li);
+        });
+        form.appendChild(guide);
+      }
       var input = el(kind === 'area' ? 'textarea' : 'input');
       input.id = id;
       if (kind === 'num') { input.inputMode = 'decimal'; input.autocomplete = 'off'; }
@@ -245,8 +277,37 @@
       form.appendChild(input);
       inputs[key] = input;
     }
-    field('judge', 'Your name', 'Type it the same way for every team.', 'text');
-    SCORE_FIELDS.forEach(function (f) { field(f[0], f[1], f[3], 'num', f[2]); });
+    // What the judge needs beside a criterion: the track's required steps, or the team's own answer.
+    function aid(key) {
+      var box, i;
+      if (key === 'demo') {
+        var steps = TRACK_STEPS[t.track];
+        if (!steps && !t.demo) return null;
+        box = el('div', 'aid');
+        if (steps) {
+          box.appendChild(el('p', 'aidhead', 'Steps the ' + t.track + ' track asks for:'));
+          var ol = el('ol');
+          for (i = 0; i < steps.length; i++) ol.appendChild(el('li', '', steps[i]));
+          box.appendChild(ol);
+        }
+        if (/^https:\/\//.test(t.demo || '')) {
+          var p = el('p');
+          var link = el('a', '', 'The team\u2019s demo link'); link.href = t.demo; link.rel = 'noopener';
+          p.appendChild(link);
+          box.appendChild(p);
+        }
+        return box;
+      }
+      if (key === 'useful') {
+        box = el('div', 'aid');
+        box.appendChild(el('p', 'aidhead', 'The team\u2019s answer to \u201cWhy does this need a blockchain?\u201d'));
+        box.appendChild(el('p', 'quote', (t.why || '').trim() || 'The team left this blank.'));
+        return box;
+      }
+      return null;
+    }
+    field('judge', 'Your full name', 'Type it the same way for every team.', 'text');
+    SCORE_FIELDS.forEach(function (f) { field(f[0], f[1], f[3], 'num', f[2], f[4], aid(f[0])); });
     field('comments', 'Comments (optional)', '', 'area');
     var note = el('p', 'scorenote'); note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
     if (draft.note) { note.textContent = draft.note; note.className = 'scorenote ' + (draft.noteKind || ''); }
@@ -367,6 +428,9 @@
     }
     b.appendChild(links);
     if (t.contract) b.appendChild(el('div', 'mono', t.contract));
+    if (/^0x[0-9a-f]{40}$/i.test(t.contract)) {
+      b.appendChild(el('p', 'advice', 'On the explorer, read the Transactions list. Function calls, not only the deployment, show the contract was used. Refresh during the demo: new transactions should appear as the team works.'));
+    }
 
     var brief = el('div');
     brief.appendChild(el('p', 'advice', t.briefingStale
