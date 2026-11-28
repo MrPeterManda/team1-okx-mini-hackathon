@@ -298,11 +298,17 @@
       // A score of 0 can mean "missing" or "the check could not run". Never report the second as the first.
       var fujiFailed = /Fuji check failed/.test(flags);
       var repoFailed = /Repository could not be read|Repository link not recognised|No repository submitted yet/.test(flags);
-      function found(items, notChecked) {
+      // The Fuji flag covers the deployment check; a failed transaction lookup is recorded in the notes.
+      var txFailed = fujiFailed || /Transaction check error/.test(String(t.checks || ''));
+      var repoOk = /^[\w.-]+\/[\w.-]+$/.test(String(t.repo || ''));
+      // Each item is [what was looked for, was it found, why it could not be checked (or '')].
+      function found(items) {
         head('The automatic checks found:');
         var ul = el('ul');
-        if (notChecked) ul.appendChild(el('li', 'unknown', notChecked));
-        else items.forEach(function (it) { ul.appendChild(el('li', it[1] ? 'yes' : 'no', (it[1] ? 'Yes: ' : 'No: ') + it[0])); });
+        items.forEach(function (it) {
+          if (it[2]) ul.appendChild(el('li', 'unknown', 'Not checked: ' + it[0] + '. ' + it[2]));
+          else ul.appendChild(el('li', it[1] ? 'yes' : 'no', (it[1] ? 'Yes: ' : 'No: ') + it[0]));
+        });
         box.appendChild(ul);
       }
       if (key === 'demo') {
@@ -322,9 +328,10 @@
           line('This team has not submitted a contract address, so there is nothing to open on the explorer yet.');
         }
         if (/^https:\/\//.test(String(t.demo || ''))) linkLine('Open the team’s demo link', String(t.demo));
-        found([['a contract at the address the team gave, on Fuji', Number(parts[0]) > 0],
-               ['two successful transactions sent to that contract', Number(parts[1]) >= 10]],
-              fujiFailed ? 'Not checked: the Fuji check failed for this team. Ask the organiser to re-check it, and rely on the explorer link above.' : '');
+        found([['a contract at the address the team gave, on Fuji', Number(parts[0]) > 0,
+                 fujiFailed ? 'The Fuji check failed for this team; ask the organiser to re-check it, and rely on the explorer link above.' : ''],
+               ['two successful transactions sent to that contract', Number(parts[1]) >= 10,
+                 txFailed && Number(parts[1]) < 10 ? 'A Fuji transaction lookup failed; rely on the explorer link above.' : '']]);
         return box;
       }
       if (key === 'useful') {
@@ -334,12 +341,16 @@
         return box;
       }
       if (key === 'technical') {
-        if (t.repo) linkLine('Open the repository: ' + t.repo, 'https://github.com/' + encodeURI(t.repo));
+        if (repoOk) linkLine('Open the repository: ' + t.repo, 'https://github.com/' + encodeURI(t.repo));
+        else if (String(t.repo || '').trim()) line('The repository link the team gave could not be recognised: ' + String(t.repo).trim());
         line('Look for: who is allowed to call each function that moves money or changes records, and a folder of tests. Ask the team to show an unauthorised call being refused.');
-        found([['access control in the contract code', Number(parts[5]) > 0],
-               ['tests in the repository', Number(parts[4]) > 0],
-               ['a README', Number(parts[3]) > 0]],
-              repoFailed ? 'Not checked: the repository could not be read (it may be private, empty or not given). Ask the team to show the code.' : '');
+        var why = repoFailed ? 'The repository could not be read (it may be private, empty or not given); ask the team to show the code.' : '';
+        // No Solidity on the main branch: access control was never looked at, so it is not a "No".
+        var noCode = !why && /No Solidity source found/.test(flags)
+          ? 'No Solidity code was found on the main branch of the repository; it may be on another branch. Ask the team to show the code.' : '';
+        found([['access control in the contract code', Number(parts[5]) > 0, why || noCode],
+               ['tests in the repository', Number(parts[4]) > 0, why],
+               ['a README', Number(parts[3]) > 0, why]]);
         return box;
       }
       if (key === 'potential') {
@@ -350,6 +361,7 @@
         else ul2.appendChild(el('li', '', 'Originality compared with the other teams: ' + (Number(parts[6]) || 0) + ' out of 10.'));
         if (/Similar to/.test(flags)) ul2.appendChild(el('li', 'no', 'The code is very similar to another team’s. Ask both teams about it.'));
         if (/Only the starter contract/.test(flags)) ul2.appendChild(el('li', 'no', 'Only the starter contract was found; no code of the team’s own.'));
+        if (/No Solidity source found/.test(flags)) ul2.appendChild(el('li', 'no', 'No Solidity code was found on the main branch of the repository, so there was nothing to compare. The code may be on another branch; ask the team.'));
         box.appendChild(ul2);
         return box;
       }
@@ -465,7 +477,7 @@
     var b = el('div', 'body');
     b.appendChild(scoreBox(t));
     var links = el('div', 'links');
-    if (t.repo) {
+    if (/^[\w.-]+\/[\w.-]+$/.test(String(t.repo || ''))) {
       var r = el('a', 'plain', 'Repository: ' + t.repo);
       r.href = 'https://github.com/' + encodeURI(t.repo); r.rel = 'noopener';
       links.appendChild(r);
