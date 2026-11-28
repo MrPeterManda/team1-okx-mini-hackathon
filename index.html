@@ -43,6 +43,19 @@
   .pts { color: var(--slate); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .primary { display: inline-block; background: var(--red); color: #fff; border-radius: 6px; padding: 12px 18px; min-height: 44px; font-weight: 600; text-decoration: none; }
   .primary:hover { background: var(--red-deep); }
+  .lookup label { display: block; font-weight: 600; margin: 0 0 4px; }
+  .lookup input { width: 100%; font: inherit; color: inherit; padding: 10px 12px; min-height: 44px; border: 2px solid var(--line); border-radius: 6px; background: #fff; margin: 0 0 10px; }
+  .lookup input:focus { border-color: var(--ink); }
+  .lookup button { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+  .lookup button[disabled] { opacity: .6; cursor: default; }
+  .scoreout { margin: 14px 0 18px; }
+  .scoreout:empty { display: none; }
+  .scoreout .total { font: 700 30px/1.1 var(--display); margin: 0 0 2px; font-variant-numeric: tabular-nums; }
+  .scoreout ul { list-style: none; padding: 0; margin: 10px 0; }
+  .scoreout li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); margin: 0; }
+  .scoreout li b { min-width: 62px; font-variant-numeric: tabular-nums; }
+  .scoreout li.zero b { color: var(--red-deep); }
+  .scoreout .note { color: var(--slate); font-size: 14px; margin: 6px 0 0; }
   .formbox { background: var(--snow); border: 1px solid var(--line); }
   .formbox .top { display: flex; gap: 10px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .formbox .top p { margin: 0; color: var(--slate); font-size: 14px; flex: 1 1 220px; }
@@ -104,6 +117,15 @@
         <li>Originality compared with other teams <span class="pts">(10)</span></li>
       </ul>
       <p>That is 50 points. The judges award the other 50 on your live demo.</p>
+
+      <h2>Check your automatic score</h2>
+      <p>Type your team name exactly as you sent it. Scores appear about a minute after you submit.</p>
+      <form id="scoreForm" class="lookup">
+        <label for="scoreTeam">Team name</label>
+        <input id="scoreTeam" autocomplete="off" maxlength="80">
+        <button class="primary" type="submit" id="scoreBtn">Show my score</button>
+      </form>
+      <div id="scoreOut" class="scoreout" role="status" aria-live="polite"></div>
     </section>
 
     <section class="formbox" aria-label="Submission form">
@@ -116,5 +138,48 @@
     </section>
   </div>
 </main>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbzHDJCCQF7mRJdKh7mQ9ZJk_tat9l3Ae4ASRKHALL3ShinlSJXIdV6Vt__plaikuFqR/exec';
+  var PARTS = [['The contract exists on Fuji', 10], ['Two successful transactions sent to the contract', 10], ['Your answer on why it needs a blockchain', 5],
+    ['A README in the repository', 5], ['Tests in the repository', 5], ['Access control in the contract', 5], ['Originality compared with other teams', 10]];
+  var form = document.getElementById('scoreForm'), input = document.getElementById('scoreTeam'), out = document.getElementById('scoreOut'), btn = document.getElementById('scoreBtn');
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function say(text) { out.textContent = ''; out.appendChild(el('p', 'note', text)); }
+
+  function show(res) {
+    out.textContent = '';
+    if (!res || !res.found) {
+      say('No submission found for that team name. Check the spelling, or wait a minute if you have just sent the form.');
+      return;
+    }
+    out.appendChild(el('p', 'total', res.auto + ' out of 50'));
+    out.appendChild(el('p', 'note', res.team + (res.track ? ', ' + res.track : '') + '; from your submission at ' + res.received + ' South African time.'));
+    var ul = el('ul');
+    PARTS.forEach(function (p, i) {
+      var got = Number((res.parts || [])[i]) || 0;
+      var li = el('li', got ? '' : 'zero');
+      li.appendChild(el('b', '', got + ' / ' + p[1]));
+      li.appendChild(el('span', '', p[0]));
+      ul.appendChild(li);
+    });
+    out.appendChild(ul);
+    (res.flags || []).forEach(function (f) { out.appendChild(el('p', 'note', 'To look at: ' + f + '.')); });
+    if (res.checks) out.appendChild(el('p', 'note', 'What the checker found: ' + res.checks + '.'));
+    out.appendChild(el('p', 'note', 'Improve something, send the form again with the same team name, and check again. Originality can change as other teams submit. The judges award the other 50 on your demo.'));
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var team = input.value.trim();
+    if (!team) { say('Enter your team name.'); input.focus(); return; }
+    btn.disabled = true; say('Looking up your score.');
+    fetch(API + '?api=score&team=' + encodeURIComponent(team), { credentials: 'omit', redirect: 'follow', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (res) { btn.disabled = false; show(res); },
+            function () { btn.disabled = false; say('Your score could not be loaded just now. Try again in a moment.'); });
+  });
+})();
+</script>
 </body>
 </html>
