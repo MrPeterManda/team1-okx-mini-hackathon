@@ -360,7 +360,7 @@
         return [['Only the right person can do the important actions', 2, codeRead && Number(parts[5]) > 0],
                 ['They have tests', 1, repoRead && Number(parts[4]) > 0],
                 ['They have a README that explains the project', 1, repoRead && Number(parts[3]) > 0],
-                ['Their transactions on Fuji succeeded', 1, repoRead !== null && !/Fuji check failed/.test(flags) && Number(parts[1]) >= 5]];
+                ['Their transactions on Fuji succeeded', 1, !/Fuji check failed/.test(flags) && Number(parts[1]) >= 5]];
       }
       if (key === 'potential') {
         return [['It is clearly more than the starter project', 1, false],

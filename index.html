@@ -166,7 +166,7 @@
     out.appendChild(ul);
     (res.flags || []).forEach(function (f) { out.appendChild(el('p', 'note', 'To look at: ' + f + '.')); });
     if (res.checks) out.appendChild(el('p', 'note', 'What the checker found: ' + res.checks + '.'));
-    out.appendChild(el('p', 'note', 'Improve something, send the form again with the same team name, and check again. Originality can change as other teams submit. The judges award the other 50 on your demo.'));
+    out.appendChild(el('p', 'note', 'Improve something, send the form again with the same team name, and check again. Originality can change as other teams submit. The judges award the other 50 from your project: what it does on Fuji, your written answer, your code, and your demo video if you gave one.'));
   }
 
   form.addEventListener('submit', function (ev) {
