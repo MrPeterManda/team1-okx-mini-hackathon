@@ -183,7 +183,7 @@
         <li><b>There are no live demos.</b> Score each team from the evidence on this page: its contract on Fuji, its code, its written answer, and its demo video if it gave one. A video earns no points of its own; it is one way to see whether each step works.</li>
         <li>Find the team and press <b>Score this team and read the briefing</b>. Everything you need for that team opens there.</li>
         <li>You do not need to pick numbers. <b>Tick each statement that is true</b> and the page works out the score. Do the three sections that ask for ticks; the form will not send until each has a score.</li>
-        <li><b>Access controls and code quality is scored automatically</b> from the checks of the team's code: access control 2, tests 1, a README 1, successful transactions on Fuji 1. You do not need to do anything in that section.</li>
+        <li><b>Access controls and code quality is scored automatically</b> from the checks of the team's code: access control 2, tests 1, a README 1, successful transactions on Fuji 1. You do not need to do anything in that section, unless you looked at the code yourself and know a check is wrong.</li>
         <li>If <b>nothing</b> in a section is true, type <b>0</b> in that section's score box.</li>
         <li>Some statements are already ticked. Those ticks come from the automatic checks, which looked at the team's contract on Fuji and its repository. Look at them anyway and change any you disagree with.</li>
         <li>Where a link is shown, open it. The page tells you what to look for.</li>
@@ -300,11 +300,16 @@
         var boxEl = el('div', 'ticks');
         // Access control and code quality is scored from the automatic checks, so a judge has nothing to do there.
         var automatic = key === 'technical';
-        var unread = automatic && /Repository could not be read|Repository link not recognised|No repository submitted yet|No Solidity source found/.test(String(t.flags || ''));
+        // Say exactly what was and was not checked; a 0 from a check that never ran is not a "No".
+        var autoFlags = String(t.flags || '');
+        var repoUnread = /Repository could not be read|Repository link not recognised|No repository submitted yet/.test(autoFlags);
+        var noSolidity = !repoUnread && /No Solidity source found/.test(autoFlags);
         boxEl.appendChild(el('p', 'aidhead', automatic ? 'Scored automatically. You do not need to do anything here.' : 'Tick each one that is true:'));
         if (automatic) {
-          boxEl.appendChild(el('p', 'advice', unread
-            ? 'The automatic checks could not read this team’s code, so nothing is ticked and the score is 0. Change a tick only if you look at the code yourself and find it.'
+          boxEl.appendChild(el('p', 'advice', repoUnread
+            ? 'The automatic checks could not read this team’s repository, so access control, tests and the README were not checked and are not ticked. The transactions tick comes from the Fuji check. Tick one of the others only if you look at the code yourself and find it.'
+            : noSolidity
+            ? 'No Solidity code was found on the main branch of this team’s repository, so access control was not checked and is not ticked; the code may be on another branch. Tick it only if you look at the code yourself and find it.'
             : 'The ticks below come from the automatic checks of the team’s code and its transactions on Fuji. Change one only if you looked at the code yourself and the check is wrong.'));
         }
         var refresh = function () {
