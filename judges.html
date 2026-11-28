@@ -118,6 +118,12 @@
   .aid li.no { color: var(--red-deep); font-weight: 600; }
   .aid li.unknown { color: var(--amber); font-weight: 600; }
   .aid a.check { font-weight: 600; }
+  .ticks { margin: 0 0 6px; }
+  .ticks .tick { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); min-height: 44px; }
+  .ticks .tick input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 1px 0 0; padding: 0; accent-color: var(--red); }
+  .ticks .tick span { flex: 1; }
+  .ticks .tick .pts { flex: none; color: var(--slate); font-size: 13px; white-space: nowrap; }
+  .earlier { background: var(--amber-wash); border-left: 4px solid var(--amber); padding: 10px 12px; margin: 8px 0 4px; font-size: 14px; }
   .scorenote { margin: 12px 0 0; font-weight: 600; }
   .scorenote:empty { display: none; }
   .scorenote.good { color: var(--green); }
@@ -252,6 +258,9 @@
     var draft = state.drafts[t.team] || (state.drafts[t.team] = {});
     var wrap = el('div', 'scorebox');
     wrap.appendChild(el('h3', '', 'Score this team'));
+    if (/Work started before today/.test(String(t.flags || ''))) {
+      wrap.appendChild(el('p', 'earlier', 'This team started its repository before today. Earlier work is allowed, but score only what was added today: ask the team what that was.'));
+    }
     var form = el('form'); form.noValidate = true;
     var inputs = {};
     function field(key, label, help, kind, max, bands, extra) {
@@ -260,18 +269,39 @@
       form.appendChild(lab);
       if (help) form.appendChild(el('p', 'advice', help));
       if (extra) form.appendChild(extra);
-      if (bands) {
-        var guide = el('ul', 'bands');
-        bands.forEach(function (band) {
-          var li = el('li');
-          li.appendChild(el('b', '', band[0]));
-          li.appendChild(el('span', '', band[1]));
-          guide.appendChild(li);
-        });
-        form.appendChild(guide);
-      }
       var input = el(kind === 'area' ? 'textarea' : 'input');
       input.id = id;
+      var list = kind === 'num' ? checklist(key) : null;
+      if (list) {
+        // Plain yes or no questions. Ticking them works out the score; nobody has to pick a number.
+        var ticks = draft.ticks || (draft.ticks = {});
+        var fresh = !ticks[key];
+        var mine = ticks[key] || (ticks[key] = {});
+        var boxEl = el('div', 'ticks');
+        boxEl.appendChild(el('p', 'aidhead', 'Tick each one that is true:'));
+        var refresh = function () {
+          var sum = 0;
+          list.forEach(function (item, i) { if (mine[i]) sum += item[1]; });
+          sum = Math.min(max, Math.round(sum * 10) / 10);
+          input.value = String(sum);
+          draft[key] = input.value;
+        };
+        list.forEach(function (item, i) {
+          if (fresh && item[2]) mine[i] = true;
+          var row = el('label', 'tick');
+          var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!mine[i];
+          cb.addEventListener('change', function () { mine[i] = cb.checked; refresh(); });
+          row.appendChild(cb);
+          row.appendChild(el('span', '', item[0]));
+          row.appendChild(el('span', 'pts', (Math.round(item[1] * 10) / 10) + (item[1] === 1 ? ' point' : ' points')));
+          boxEl.appendChild(row);
+        });
+        form.appendChild(boxEl);
+        form.appendChild(el('p', 'advice', 'Score worked out from your ticks, out of ' + max + '. Change the number only if you have a reason.'));
+        // Show a score straight away only when something is already ticked; an untouched list stays empty so it cannot be skipped by accident.
+        var any = false; list.forEach(function (item, i) { if (mine[i]) any = true; });
+        if (fresh && any && !draft[key]) refresh();
+      }
       if (kind === 'num') { input.inputMode = 'decimal'; input.autocomplete = 'off'; }
       if (kind === 'area') input.rows = 3;
       var start = key === 'judge' ? (draft.judge || state.judge || '') : (draft[key] || '');
@@ -282,6 +312,41 @@
       });
       form.appendChild(input);
       inputs[key] = input;
+    }
+    // The yes or no questions for each criterion: [question, points, ticked to start with].
+    // Three start ticked when the automatic check found the thing; the judge can change any of them.
+    function checklist(key) {
+      var parts = t.parts || [];
+      var flags = String(t.flags || '');
+      var repoRead = !/Repository could not be read|Repository link not recognised|No repository submitted yet/.test(flags);
+      if (key === 'demo') {
+        var steps = TRACK_STEPS[t.track] || ['The team ran the workflow its track asks for'];
+        var each = 14 / steps.length;
+        var out = steps.map(function (st) { return ['I saw this happen on screen: ' + st.charAt(0).toLowerCase() + st.slice(1), each, false]; });
+        out.push(['After they did something, a new line appeared in the Transactions list on the explorer page', 3, false]);
+        out.push(['They showed something being refused, or something extra beyond the steps above', 3, false]);
+        return out;
+      }
+      if (key === 'useful') {
+        return [['They said who has this problem', 4, false],
+                ['I believe real people have this problem', 4, false],
+                ['They explained why a normal spreadsheet or app would not be enough', 4, false],
+                ['I understood the explanation without needing technical knowledge', 4, false],
+                ['They were honest about what it cannot do yet', 4, false]];
+      }
+      if (key === 'technical') {
+        var codeRead = repoRead && !/No Solidity source found/.test(flags);
+        return [['Only the right person can do the important actions', 2, codeRead && Number(parts[5]) > 0],
+                ['They have tests', 1, repoRead && Number(parts[4]) > 0],
+                ['They have a README that explains the project', 1, repoRead && Number(parts[3]) > 0],
+                ['The demo ran without errors', 1, false]];
+      }
+      if (key === 'potential') {
+        return [['It is clearly more than the starter project', 1, false],
+                ['They have an idea of their own', 2, false],
+                ['They named a believable next step', 2, false]];
+      }
+      return null;
     }
     // Beside each criterion: what to check, a link to check it, what to look for,
     // and what the automatic checks already found. Everything the judge needs is here.
@@ -384,7 +449,7 @@
     function tell(kind, text) { draft.note = text; draft.noteKind = kind; note.textContent = text; note.className = 'scorenote ' + kind; }
     function finish(kind, text, clear) {
       draft.sending = false;
-      if (clear) { SCORE_FIELDS.forEach(function (f) { draft[f[0]] = ''; }); draft.comments = ''; }
+      if (clear) { SCORE_FIELDS.forEach(function (f) { draft[f[0]] = ''; }); draft.comments = ''; draft.ticks = null; }
       draft.note = text; draft.noteKind = kind;
       render();
     }
