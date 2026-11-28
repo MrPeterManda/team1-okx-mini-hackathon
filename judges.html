@@ -413,7 +413,12 @@
         } else {
           line('This team has not submitted a contract address, so there is nothing to open on the explorer yet.');
         }
-        if (/^https:\/\//.test(String(t.demo || ''))) linkLine('Open the team’s deployed project or demo video', String(t.demo));
+        // The team may give two links in the one box: a deployed project and a demo video.
+        var given = String(t.demo || '').split(/[\s,;]+/).filter(function (u) { return /^https:\/\/[^\s]+$/.test(u); });
+        given.forEach(function (u, i) {
+          var video = /youtu\.?be|vimeo|loom\.com|drive\.google|\.mp4/i.test(u);
+          linkLine((video ? 'Open the team’s demo video' : 'Open the team’s deployed project') + (given.length > 2 ? ' (link ' + (i + 1) + ')' : ''), u);
+        });
         found([['a contract at the address the team gave, on Fuji', Number(parts[0]) > 0,
                  fujiFailed ? 'The Fuji check failed for this team; ask the organiser to re-check it, and rely on the explorer link above.' : ''],
                ['two successful transactions sent to that contract', Number(parts[1]) >= 10,
