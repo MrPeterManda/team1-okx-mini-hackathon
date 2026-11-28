@@ -237,9 +237,11 @@
     var auto = el('div');
     auto.appendChild(el('h3', '', 'Automatic checks: ' + t.auto + ' out of 50'));
     var ul = el('ul', 'parts');
+    var parts = t.parts || [];
     PARTS.forEach(function (p, i) {
-      var li = el('li', t.parts[i] ? '' : 'zero');
-      li.appendChild(el('b', '', t.parts[i] + ' / ' + p[1]));
+      var got = Number(parts[i]) || 0;
+      var li = el('li', got ? '' : 'zero');
+      li.appendChild(el('b', '', got + ' / ' + p[1]));
       li.appendChild(el('span', '', p[0]));
       ul.appendChild(li);
     });
