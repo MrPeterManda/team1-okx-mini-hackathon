@@ -413,7 +413,7 @@
         } else {
           line('This team has not submitted a contract address, so there is nothing to open on the explorer yet.');
         }
-        if (/^https:\/\//.test(String(t.demo || ''))) linkLine('Open the team’s demo link', String(t.demo));
+        if (/^https:\/\//.test(String(t.demo || ''))) linkLine('Open the team’s deployed project or demo video', String(t.demo));
         found([['a contract at the address the team gave, on Fuji', Number(parts[0]) > 0,
                  fujiFailed ? 'The Fuji check failed for this team; ask the organiser to re-check it, and rely on the explorer link above.' : ''],
                ['two successful transactions sent to that contract', Number(parts[1]) >= 10,
