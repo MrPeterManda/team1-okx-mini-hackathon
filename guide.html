@@ -155,12 +155,14 @@ git --version
 <li>Install <strong>MetaMask</strong> from https://metamask.io (use the official site only).</li>
 <li>Create a wallet. MetaMask gives you a <strong>Secret Recovery Phrase</strong>. Write it on paper. Never type it into any website and never share it.</li>
 <li><strong>If you already use MetaMask for real money:</strong> create a brand new account inside it just for today (use the account menu and choose to add an account), or use a different browser profile. Use only the new account for everything in this guide.</li>
-<li>Add the Fuji network. In MetaMask open the network menu and choose to add a network manually (the wording changes between versions). Enter the values from the network table above:</li>
+<li>Add the Fuji network. In MetaMask open the network menu and choose to add a network manually (the wording changes between versions). Enter the values from the network table above:
+<ul>
 <li>Network name: Avalanche Fuji C-Chain</li>
 <li>RPC URL: https://api.avax-test.network/ext/bc/C/rpc</li>
 <li>Chain ID: 43113</li>
 <li>Currency symbol: AVAX</li>
 <li>Block explorer: https://testnet.snowtrace.io</li>
+</ul></li>
 <li>Switch MetaMask to Avalanche Fuji C-Chain. The network name at the top must say Fuji and not Avalanche Mainnet. Mainnet uses real money. Fuji uses Chain ID 43113; Mainnet is 43114.</li>
 </ol>
 <hr />
@@ -188,14 +190,16 @@ git --version
 <h2 id="part-5-connect-your-wallet-to-the-project-5-minutes">Part 5: Connect your wallet to the project (5 minutes)</h2>
 <p>The scripts need your wallet key so they can sign. You do this with a file called <code>.env</code>. That file stays on your laptop and never goes to GitHub.</p>
 <ol>
-<li>In the terminal, make a copy of the example file.</li>
+<li>In the terminal, make a copy of the example file.
+<p>Windows:</p>
+<pre><code>copy .env.example .env
+</code></pre>
+<p>Mac or Linux:</p>
+<pre><code>cp .env.example .env
+</code></pre></li>
+<li>Get your private key from MetaMask: click the three dots next to your account, choose Account details, then Show private key, and enter your MetaMask password. (The menu names change between versions. If you cannot find it, ask a mentor.)</li>
+<li>Open the <code>.env</code> file in VS Code. Paste the key after <code>PRIVATE_KEY=</code> with nothing else on the line. Save the file.</li>
 </ol>
-<p>Windows:
-   <code>copy .env.example .env</code>
-   Mac or Linux:
-   <code>cp .env.example .env</code>
-2. Get your private key from MetaMask: click the three dots next to your account, choose Account details, then Show private key, and enter your MetaMask password. (The menu names change between versions. If you cannot find it, ask a mentor.)
-3. Open the <code>.env</code> file in VS Code. Paste the key after <code>PRIVATE_KEY=</code> with nothing else on the line. Save the file.</p>
 <p><strong>Safety rules for the key:</strong></p>
 <ul>
 <li>Only use the new test account, never a wallet that holds real money.</li>
@@ -259,10 +263,12 @@ All good. You are ready to deploy.
 </ol>
 <pre><code>npm run compile
 </code></pre>
-<ol>
-<li>Open <code>scripts/deploy.js</code>. Find the lines marked <code>CHANGE THIS</code>:</li>
+<ol start="4">
+<li>Open <code>scripts/deploy.js</code>. Find the lines marked <code>CHANGE THIS</code>:
+<ul>
 <li>Change <code>"Starter"</code> to the name of <strong>your</strong> contract.</li>
 <li>Change the brackets after <code>.deploy(</code> to your contract's constructor arguments. If your constructor takes none, leave them empty.</li>
+</ul></li>
 <li>Open <code>scripts/interact.js</code>. Replace the calls marked <code>CHANGE THIS</code> with functions from <strong>your</strong> contract. Keep at least two.</li>
 <li>Write tests. Copy <code>test/Starter.test.js</code>, rename it, and change it to test your contract. Run:</li>
 </ol>
@@ -305,7 +311,7 @@ git branch -M main
 git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
 git push -u origin main
 </code></pre>
-<ol>
+<ol start="4">
 <li>GitHub no longer accepts your password on the command line. If it asks you to sign in, use the browser sign in it offers, or use <strong>GitHub Desktop</strong> (https://desktop.github.com), which is easier for beginners.</li>
 <li><strong>Check your repository page.</strong> The file <code>.env</code> must not be there. If it is, tell a mentor straight away. Stop using that wallet and make a new one.</li>
 <li>To save new work later:</li>
@@ -323,13 +329,15 @@ git push
 <h2 id="part-13-submit">Part 13: Submit</h2>
 <ol>
 <li>Go to the student page: https://mrpetermanda.github.io/team1-okx-mini-hackathon/</li>
-<li>Have these ready:</li>
+<li>Have these ready:
+<ul>
 <li>Your team name and track.</li>
 <li>The full names of your team members.</li>
 <li>Your public GitHub repository link.</li>
 <li>Your contract address on Fuji.</li>
 <li>At least two transaction hashes sent to that contract.</li>
 <li>A few sentences on why this needs a blockchain.</li>
+</ul></li>
 <li>Fill in the form and send it. <strong>One submission per team, by 15:45.</strong></li>
 <li>Fixed something? Submit again with <strong>exactly the same team name</strong>. Your latest submission counts.</li>
 </ol>
