@@ -123,7 +123,7 @@
         <li>Access control in the contract <span class="pts">(5)</span></li>
         <li>Originality compared with other teams <span class="pts">(10)</span></li>
       </ul>
-      <p>That is 50 points. The other 50 is graded from your project: what it does on Fuji, your written answer and your code. It is graded automatically, the same way for every team. A team needs all 50 of the automatic points to be considered for the prize, and the judges confirm the winner from those teams. There are no live demos.</p>
+      <p>That is 50 points. The other 50 is graded from your project: what it does on Fuji, your written answer and your code. It was graded automatically, the same way for every team. On the day the organisers considered only teams with all 50 automatic points for the prize, and the judges confirmed the winner from those teams. There are no live demos.</p>
       <p><b>Deployed project and demo video:</b> give the link to your deployed project and the link to your demo video in their own boxes under “Type your answers once”. Both go into the form’s <b>Demo link</b> box, with a space between them. If you only have one, give that one. Each link must start with https:// and anyone with the link must be able to open it.</p>
 
       <h2>Check your automatic score</h2>
@@ -203,7 +203,7 @@
     out.appendChild(ul);
     (res.flags || []).forEach(function (f) { out.appendChild(el('p', 'note', 'To look at: ' + f + '.')); });
     if (res.checks) out.appendChild(el('p', 'note', 'What the checker found: ' + res.checks + '.'));
-    out.appendChild(el('p', 'note', 'Improve something, send the form again with the same team name, and check again. Originality can change as other teams submit. The other 50 is graded automatically from your project: what it does on Fuji, your written answer and your code. A team needs all 50 of the automatic points to be considered for the prize.'));
+    out.appendChild(el('p', 'note', 'Improve something, send the form again with the same team name, and check again. Originality can change as other teams submit. The other 50 was graded automatically from your project: what it does on Fuji, your written answer and your code. On the day the organisers considered only teams with all 50 automatic points for the prize.'));
   }
 
   form.addEventListener('submit', function (ev) {

@@ -685,7 +685,7 @@
     // Say so only while that is what the data shows; otherwise describe the average.
     var onePerTeam = state.teams.length > 0 && state.teams.every(function (t) { return Number(t.judges) === 1; });
     box.appendChild(el('p', 'advice', onePerTeam
-      ? 'All scoring was automated. The first 50 points are the automatic checks, which each team could see for itself during the event. A team needed all 50 of them to be considered for the prize. The other 50, the graded part, was worked out by automatic grading from each team\u2019s code, written answer and results on Fuji; teams did not see it during the event. The number in brackets is how many scores were entered for the team.'
+      ? 'All scoring was automated. The first 50 points are the automatic checks, which each team could see for itself during the event. On the day the organisers considered only teams with all 50 of them for the prize. The other 50, the graded part, was worked out by automatic grading from each team\u2019s code, written answer and results on Fuji; teams did not see it during the event. The number in brackets is how many scores were entered for the team.'
       : 'Total is the automatic score out of 50 plus the graded part out of 50. The graded part is the average of the scores entered for the team on the scoring form: automatic grading entered one score per team, and a judge may add another. The number in brackets is how many scores make up the graded part.'));
   }
 
