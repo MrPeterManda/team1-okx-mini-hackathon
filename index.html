@@ -84,18 +84,20 @@
   .day p { margin: 0 0 12px; }
   .day p:last-child { margin-bottom: 0; }
   .day a { font-weight: 600; overflow-wrap: break-word; display: inline-flex; align-items: center; min-height: 44px; }
-  @media (min-width: 860px) { .day { grid-column: 2; } .day .facts { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 860px) { .day { grid-column: 2; } }
 
   /* Wide screens: a wider column and three columns (rules, form, how the day went). */
   @media (min-width: 1280px) {
     .masthead-inner, .wrap { max-width: 1360px; padding-left: 24px; padding-right: 24px; }
     .cols { grid-template-columns: 320px minmax(0, 1fr) 300px; gap: 28px; }
-    .day { grid-column: auto; position: sticky; top: 16px; }
+    .day { grid-column: auto; }
     .day .facts { grid-template-columns: 1fr; }
     .day .facts li { display: flex; align-items: baseline; gap: 12px; }
     .day .facts li b { flex: none; min-width: 2.4em; }
     .day .facts li.win { display: block; }
   }
+  /* Keep the panel in view only where the whole of it fits on the screen. */
+  @media (min-width: 1280px) and (min-height: 860px) { .day { position: sticky; top: 16px; } }
 </style>
 </head>
 <body>
