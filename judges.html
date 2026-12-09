@@ -152,6 +152,15 @@
     #teams > .team[open] { grid-column: 1 / -1; }
     #teams > .team[open] .body { max-width: 1040px; }
   }
+  /* Very wide screens: use the full width, no empty margins (Peter, 9 December 2026). */
+  @media (min-width: 1600px) {
+    .masthead-inner, .wrap { max-width: none; padding-left: 48px; padding-right: 48px; }
+    .masthead p { max-width: 90ch; }
+    .howto ol { columns: 3; }
+    #teams { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+    #teams > .team[open] .body { max-width: none; }
+    .body p, .body ol { max-width: 120ch; }
+  }
 </style>
 </head>
 <body>
