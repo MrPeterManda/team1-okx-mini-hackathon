@@ -100,7 +100,7 @@
   @media (min-width: 1600px) {
     .masthead-inner, .wrap { max-width: none; padding-left: 48px; padding-right: 48px; }
     .masthead p { max-width: 90ch; }
-    .cols { grid-template-columns: 420px minmax(0, 1fr) 400px; gap: 40px; }
+    .cols { grid-template-columns: clamp(320px, 18vw, 460px) minmax(0, 1fr) clamp(300px, 17vw, 420px); gap: 40px; }
   }
   /* Keep the panel in view only where the whole of it fits on the screen. */
   @media (min-width: 1280px) and (min-height: 860px) { .day { position: sticky; top: 16px; } }
